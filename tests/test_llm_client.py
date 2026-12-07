@@ -102,6 +102,46 @@ def test_minimum_interval_wait_is_recorded(monkeypatch, config):
     assert waits == [1.25]
     assert client.metrics["wait_seconds"] == 1.25
 
+
+def test_token_pacing_and_daily_ledger_reconcile_actual_usage(monkeypatch, config, tmp_path):
+    config.update({"min_interval_seconds": 0, "tokens_per_minute": 60, "tokens_per_day": 90,
+                  "requests_per_day": 10, "max_tokens": 20,
+                  "budget_ledger_path": str(tmp_path / "daily.json")})
+    now = {"value": 0.0}
+    waits = []
+    monkeypatch.setattr("testgen.llm_client.time.monotonic", lambda: now["value"])
+    def sleep(delay):
+        waits.append(delay)
+        now["value"] += delay
+    monkeypatch.setattr("testgen.llm_client.time.sleep", sleep)
+    payload = {"choices": [{"message": {"content": "{\"ok\":true}"}}],
+               "usage": {"prompt_tokens": 20, "completion_tokens": 10}}
+    calls = []
+    monkeypatch.setattr(requests, "post", lambda *a, **k: (calls.append(1) or FakeResponse(payload=payload)))
+    client = LLMClient(config)
+    client.chat_json("x" * 120)
+    client.chat_json("x" * 120)
+    assert waits == [60.0]
+    assert client.metrics["tokens"] == {"prompt_tokens": 40, "completion_tokens": 20, "reasoning_tokens": 0}
+    ledger = json.loads((tmp_path / "daily.json").read_text(encoding="utf-8"))
+    day = next(iter(ledger["days"].values()))
+    assert day["requests"] == 2
+    assert day["tokens"] == 60
+    assert day["reserved_tokens"] == 0
+    assert len(calls) == 2
+
+
+def test_daily_request_budget_stops_before_network(monkeypatch, config, tmp_path):
+    config.update({"min_interval_seconds": 0, "requests_per_day": 1,
+                  "budget_ledger_path": str(tmp_path / "daily.json")})
+    calls = []
+    monkeypatch.setattr(requests, "request", lambda *a, **k: (calls.append(1) or FakeResponse(payload={"data": []})))
+    client = LLMClient(config)
+    client.ping()
+    with pytest.raises(LLMError, match="Budget journalier atteint"):
+        client.ping()
+    assert len(calls) == 1
+
 def test_5xx_exhaustion_has_clear_message(monkeypatch, config):
     monkeypatch.setattr(requests, "request", lambda *a, **k: FakeResponse(503))
     monkeypatch.setattr("testgen.llm_client.time.sleep", lambda _: None)
@@ -111,13 +151,13 @@ def test_5xx_exhaustion_has_clear_message(monkeypatch, config):
 def test_json_mode_falls_back_when_provider_rejects_it(monkeypatch, config):
     first = FakeResponse(400, text="response_format json_object unsupported")
     fallback = FakeResponse()
-    post_calls, request_calls = [], []
-    monkeypatch.setattr(requests, "post", lambda *a, **k: (post_calls.append(k["json"]) or first))
-    monkeypatch.setattr(requests, "request", lambda *a, **k: (request_calls.append(k.get("json_body", k.get("json"))) or fallback))
+    post_calls = []
+    responses = iter([first, fallback])
+    monkeypatch.setattr(requests, "post", lambda *a, **k: (post_calls.append(k["json"]) or next(responses)))
     result, raw = LLMClient(config).chat_json("Le format JSON est exigé.")
     assert result == {"ok": True}
     assert "json" in post_calls[0]["response_format"]["type"]
-    assert "response_format" not in request_calls[0]
+    assert "response_format" not in post_calls[1]
     assert raw == '{"ok": true}'
 
 def test_disk_cache_avoids_second_call_and_excludes_key(monkeypatch, config, tmp_path):

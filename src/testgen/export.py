@@ -123,7 +123,11 @@ def _steps(case: dict[str, Any], body: str) -> list[tuple[str, str]]:
     if preconditions:
         result.append((f"Pr\u00e9parer les pr\u00e9conditions : {preconditions}", "Les pr\u00e9conditions sont en place."))
     result.append((f"Envoyer la requ\u00eate HTTP : {_request_description(case, body)}", "La requ\u00eate est envoy\u00e9e au syst\u00e8me sous test."))
-    result.append((f"V\u00e9rifier le statut HTTP attendu : {case.get('expected_status')}", str(case.get("expected_result", ""))))
+    if case.get("ambiguous"):
+        note = str(case.get("ambiguity_note") or case.get("expected_result", ""))
+        result.append(("Classer le cas A_ARBITRER : " + note, "A_ARBITRER ; verdict en attente d'arbitrage."))
+    else:
+        result.append((f"V\u00e9rifier le statut HTTP attendu : {case.get('expected_status')}", str(case.get("expected_result", ""))))
     return result
 
 
@@ -139,6 +143,9 @@ def _xml(cases_by_req: dict[str, list[dict[str, Any]]], sources: dict[str, str])
             name = f"{case_id} - {title}"
             summary = (f"Exigence source : {sources.get(req_id) or case.get('source_requirement', req_id)}\n"
                        f"Technique : {technique}\nPartition couverte : {partition}")
+            if case.get("ambiguous"):
+                summary += ("\nStatut : A_ARBITRER\nPoint a arbitrer : "
+                            + str(case.get("ambiguity_note") or "Interpretation non tranchee par l'exigence."))
             preconditions = str(case.get("preconditions") or "")
             priority = IMPORTANCE.get(str(case.get("priority", "medium")).lower(), 2)
             body = _body_text(_body_for_export(case))
@@ -173,7 +180,7 @@ def _csv_row(case: dict[str, Any]) -> dict[str, str]:
         "m\u00e9thode": _method(case),
         "chemin": _path_for_export(case),
         "corps mat\u00e9rialis\u00e9": body,
-        "statut attendu": str(case.get("expected_status", "")),
+        "statut attendu": "" if case.get("expected_status") is None else str(case.get("expected_status", "")),
         "r\u00e9sultat attendu": str(case.get("expected_result", "")),
         "priorit\u00e9": str(case.get("priority", "")),
     }
@@ -262,6 +269,9 @@ def export_run(run_dir: str | Path, requirements: list[Requirement] | None = Non
         },
         "ignored_cases": skipped,
         "non_testable_requirements": non_testable,
+        "ambiguous_case_count": sum(bool(case.get("ambiguous")) for case in retained),
+        "ambiguous_by_requirement": dict(sorted(Counter(str(case.get("req_id", "")) for case in retained if case.get("ambiguous")).items())),
+        "execution_status_counts": dict(sorted(Counter(str(case.get("execution_status") or ("A_ARBITRER" if case.get("ambiguous") else "NON_EXECUTE")) for case in retained).items())),
     }
     (run_path / "export_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report

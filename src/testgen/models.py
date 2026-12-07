@@ -49,12 +49,15 @@ class TestCase(BaseModel):
     partition: str
     preconditions: str = ""
     request: RequestSpec
-    expected_status: int
+    expected_status: StrictInt | None
     expected_result: str
     priority: Literal["high", "medium", "low"]
     valid: bool
     steps: list[TestStep] = Field(default_factory=list)
-    oracle_source: Literal["requirement", "openapi"] | None = None
+    oracle_source: Literal["requirement", "openapi", "ambiguous"] | None = None
+    ambiguous: bool = False
+    ambiguity_note: str | None = None
+    execution_status: Literal["PASS", "FAIL", "A_ARBITRER"] | None = None
 
 class TriageResult(BaseModel):
     req_id: str

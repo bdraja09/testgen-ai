@@ -39,7 +39,7 @@ def _pc001_case(tc_id="TC-PC001-01", path="/owners", valid=True):
             },
         },
         "expected_status": 201 if valid else 400,
-        "expected_result": ("La valeur respecte la longueur minimale de l'exigence. Statut HTTP 201 selon le contrat OpenAPI." if valid else "La valeur est plus courte que la longueur minimale de l'exigence. Statut HTTP 400 selon le contrat OpenAPI."),
+        "expected_result": ("La requete n'est pas rejetee pour cause de longueur minimale. Statut HTTP 201 selon le contrat OpenAPI." if valid else "La valeur est plus courte que la longueur minimale de l'exigence. Statut HTTP 400 selon le contrat OpenAPI."),
         "priority": "high", "valid": valid, "steps": [],
     }
 
@@ -119,7 +119,7 @@ def test_nested_role_body_validates_leaf_path_and_oracle_source(tmp_path):
         "priority": "high", "valid": True, "steps": [],
     }
     case["expected_status"] = 200
-    case["expected_result"] = "Role format is valid. HTTP 200 from OpenAPI contract."
+    case["expected_result"] = "La requete n'est pas rejetee pour cause de format du role. Statut HTTP 200 selon le contrat OpenAPI."
     client = FakeClient([{"req_id": "PC-016", "cases": [case]}])
     catalog = EndpointCatalog("../spring-petclinic-rest/src/main/resources/openapi.yml")
     report = generate_cases(requirements, triage, catalog, client, tmp_path, {"PC-016"})
@@ -202,3 +202,30 @@ def test_requirement_word_count_is_invalid_on_nested_case_leaf(tmp_path):
     triage = [TriageResult(req_id="PC-001", testability="TESTABLE", technique="valeurs_limites_partitions", justification="Limits.")]
     report = generate_cases(requirements, triage, EndpointCatalog("../spring-petclinic-rest/src/main/resources/openapi.yml"), client, tmp_path, {"PC-001"})
     assert report["case_count_by_requirement"] == {"PC-001": 1}
+
+
+def test_ambiguous_cases_are_a_arbitrer_and_reported_separately(tmp_path):
+    requirements = load_requirements("data/exigences_petclinic_brouillon.csv")
+    case = _pc001_case(valid=True)
+    case.update({"expected_status": None, "expected_result": "Arbitrer l'acceptation des espaces autour du nom.",
+                 "oracle_source": "ambiguous", "ambiguous": True,
+                 "ambiguity_note": "L'exigence ne precise pas les espaces en fin de valeur.",
+                 "execution_status": "A_ARBITRER"})
+    client = FakeClient([{"req_id": "PC-001", "cases": [case]}])
+    triage = [TriageResult(req_id="PC-001", testability="TESTABLE", technique="valeurs_limites_partitions", justification="Format.")]
+    report = generate_cases(requirements, triage, EndpointCatalog("../spring-petclinic-rest/src/main/resources/openapi.yml"), client, tmp_path, {"PC-001"})
+    assert report["ambiguous_case_count"] == 1
+    assert report["ambiguous_by_requirement"] == {"PC-001": 1}
+    assert report["execution_status_counts"] == {"A_ARBITRER": 1}
+    case_saved = json.loads((tmp_path / "generated.json").read_text(encoding="utf-8"))[0]
+    assert case_saved["expected_status"] is None
+    assert case_saved["oracle_source"] == "ambiguous"
+    assert case_saved["execution_status"] == "A_ARBITRER"
+
+
+def test_boundary_prompt_is_generic_and_does_not_read_reference_data():
+    prompt = Path("prompts/boundary_partition.md").read_text(encoding="utf-8")
+    assert "PC-001" not in prompt
+    assert "reference/reference_cases.csv" not in prompt
+    for phrase in ("ponctuation", "caracteres de controle", "separateur interdit", "espaces seuls", "A_ARBITRER", "maxima"):
+        assert phrase in prompt

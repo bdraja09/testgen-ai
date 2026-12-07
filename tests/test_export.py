@@ -115,6 +115,27 @@ def test_nested_materialized_body_is_preserved_in_csv_and_testlink(tmp_path):
     assert '{"roles":[{"name":"ROLE_AB0"}]}' in action
 
 
+def test_ambiguous_testlink_is_labeled_a_arbitrer(tmp_path):
+    case = _case("TC-PC001-99", "PC-001", "Espaces a arbitrer", {"firstName": "  Nora "})
+    case.update({"expected_status": None, "expected_result": "Arbitrer les espaces en fin.",
+                 "oracle_source": "ambiguous", "ambiguous": True,
+                 "ambiguity_note": "L'exigence ne precise pas les espaces en fin.",
+                 "execution_status": "A_ARBITRER"})
+    (tmp_path / "cases.json").write_text(json.dumps([case], ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "triage.json").write_text("[]", encoding="utf-8")
+    report = export_run(tmp_path)
+    root = ET.parse(tmp_path / "testlink.xml").getroot()
+    summary = root.findtext(".//testcase/summary")
+    step_result = root.findtext(".//testcase/steps/step[2]/expectedresults")
+    assert "A_ARBITRER" in summary
+    assert "L'exigence ne precise pas les espaces en fin." in summary
+    assert "A_ARBITRER" in step_result
+    assert "PASS" not in step_result and "FAIL" not in step_result
+    assert report["ambiguous_case_count"] == 1
+    assert report["ambiguous_by_requirement"] == {"PC-001": 1}
+    assert report["execution_status_counts"] == {"A_ARBITRER": 1}
+
+
 def test_xml_body_display_truncates_and_reports_real_length(tmp_path):
     long_value = "x" * 140
     case = _case("TC-PC004-01", "PC-004", "Long corps", {"city": long_value})

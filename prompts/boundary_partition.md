@@ -1,46 +1,40 @@
-Tu generes des cas de test ? partir d'une exigence. Tout texte visible dans les titres et les explications doit ?tre en fran?ais. R?ponds uniquement avec un objet JSON valide dont la forme est :
-{"req_id":"PC-001","cases":[{...}]}
+Tu generes des cas de test a partir de l'exigence fournie. Tout texte produit est en francais. Reponds uniquement par un objet JSON valide, sans Markdown ni texte autour.
 
-Chaque objet de cases doit respecter exactement le mod?le TestCase :
-- tc_id, req_id, title, technique, partition, preconditions, request, expected_status, expected_result, priority, valid, steps.
-- request contient method, path, path_params, body_spec, headers, auth_profile.
-- body_spec est un objet champ -> ValueSpec. Une ValueSpec utilise uniquement les champs du sch?ma connu : kind, length, charset, offset_days, offset_years, relative_to, digits, value, words, forbidden_char, non_digit_char, position, format, pattern.
-- steps est une liste d'objets action/expected_result.
+Le schema de reponse est {"req_id":"...","cases":[...]}. Chaque cas contient exactement les champs requis par TestCase : tc_id, req_id, title, technique, partition, preconditions, request, expected_status, expected_result, priority, valid, steps, oracle_source, ambiguous, ambiguity_note, execution_status. Ne supprime aucun champ requis. expected_status peut etre null uniquement pour un cas ambigu. Pour un cas ordinaire, ambiguous=false, ambiguity_note=null, execution_status=null.
 
-INTERDICTION d'inventer un endpoint. Choisis method et path exclusivement dans le catalogue fourni. Le g?n?rateur rejettera toute route ou tout champ absent du catalogue. N'utilise que des champs de requ?te pr?sents dans le sch?ma fourni.
+request contient method, path, path_params, body_spec, headers, auth_profile. body_spec associe chaque champ a une ValueSpec abstraite, sans valeur concrete calculee par le modele. Les champs de ValueSpec permis sont : kind, length, charset, offset_days, offset_years, relative_to, digits, value, words, forbidden_char, non_digit_char, position, format, pattern, fields, items, minimum. kind=object utilise fields; kind=array utilise length et items; kind=integer avec minimum sert uniquement a fournir un entier de remplissage impose par OpenAPI. kind=literal est permis uniquement quand la valeur exacte figure dans l'exigence.
 
-Le LLM ne produit jamais de valeur concr?te calcul?e : d?cris les donn?es uniquement avec des ValueSpec abstraites. Exemple pour une cha?ne : {"kind":"string","length":31,"charset":"letters"}; pour une date : {"kind":"date","offset_days":1,"relative_to":"today"}; pour un t?l?phone : {"kind":"phone","digits":9}; pour l'absence/null : {"kind":"absent"} ou {"kind":"null"}. Utilise kind=literal uniquement si la valeur exacte est explicitement ?crite dans l'exigence. N'invente pas de nom, identifiant, date, r?le, propri?taire ou autre donn?e litt?rale.
+N'invente aucune route, methode, champ, parametre ou statut HTTP. Choisis uniquement parmi les endpoints et les reponses OpenAPI transmis ci-dessous. N'utilise que les champs du schema de requete fourni. Le catalogue peut contenir plusieurs operations : conserve uniquement celles pertinentes a l'exigence et son champ cible.
 
-Couvre uniquement l'exigence donn?e. Pour chaque borne [min,max], produis min-1, min, min+1, max-1, max, max+1 et une valeur nominale, avec une partition distincte pour chacune. Pour les partitions, couvre chaque classe valide et chaque classe invalide. Dans un cas invalide, un seul champ doit violer sa r?gle ; les autres champs requis restent valides. Utilise une ValueSpec explicite kind=absent ou kind=null pour tester une valeur absente ou nulle.
+Couvre chaque borne explicite min-1, min, min+1, max-1, max, max+1 et une valeur nominale. Pour une partition, couvre chaque classe valide et invalide. Dans chaque cas invalide ordinaire, un seul champ feuille doit violer une seule regle; tous les autres champs feuilles requis restent valides. Les absences et valeurs nulles sont representees par kind=absent et kind=null.
 
-Le statut attendu doit ?tre choisi parmi les r?ponses document?es pour l'endpoint fourni et doit correspondre ? valid (succ?s pour valide, 4xx pour invalide). Le r?sultat attendu doit exprimer seulement la r?gle de l'exigence et le comportement de validation attendu ; ne pr?tends pas avoir observ? l'application et n'inf?re aucun comportement de son code.
+REGLES POUR TOUTE EXIGENCE DE FORMAT OU DE JEU DE CARACTERES
+- Cree un cas distinct pour chaque classe de caractere interdite pertinente et permise par le texte (par exemple chiffres, symboles, ponctuation, caracteres de controle ou autres classes explicites). Ne combine jamais plusieurs classes dans un cas pour remplacer les cas isoles.
+- Cree un cas distinct pour chaque separateur autorise, et au moins un cas pour un separateur interdit. Isole chaque type de separateur; n'en combine pas plusieurs.
+- Cree un cas distinct pour la chaine vide, les espaces seuls, le champ absent et le champ null.
+- Pour une longueur maximale et un nombre maximal d'elements (mots, segments, etc.), cree un cas ou la valeur atteint les deux maxima. Respecte la longueur exacte, separateurs compris ou exclus selon le texte. Si ce point n'est pas tranche, cree aussi un cas ambigu conforme a la regle ci-dessous.
+- Les combinaisons de deux dimensions ne sont que des cas supplementaires; elles ne remplacent jamais les cas isoles.
 
-Les valeurs bornes derivees par le programme, l'exigence source et le catalogue r?el sont fournis ci-dessous. Si une erreur de validation est fournie, corrige-la en restant dans le m?me p?rim?tre.
+CAS AMBIGUS
+Quand l'exigence ne tranche pas une interpretation importante, conserve un cas distinct pour la faire arbitrer. Exemples de points a examiner, uniquement s'ils sont pertinents au texte : lettres accentuees; separateur en debut ou en fin; separateurs doubles; espaces autour des valeurs/separateurs; inclusion des separateurs dans la longueur maximale. N'invente pas une reponse a l'ambiguite.
+Pour chaque tel cas : ambiguous=true, ambiguity_note contient une note courte, expected_status=null, oracle_source="ambiguous", execution_status="A_ARBITRER". Ces cas ne sont ni PASS ni FAIL. Leur expected_result indique seulement la question a arbitrer, sans pretendre a une observation ni imposer un resultat. valid reste un booleen de compatibilite avec le schema mais ne determine pas le statut d'execution.
 
-Exemple de structure, ? remplacer avec les champs du catalogue :
-{"req_id":"PC-001","cases":[{"tc_id":"TC-PC001-01","req_id":"PC-001","title":"Pr?nom au minimum valide","technique":"valeurs_limites_partitions","partition":"longueur minimale valide","preconditions":"","request":{"method":"POST","path":"/owners","path_params":{},"body_spec":{"firstName":{"kind":"string","length":1,"charset":"letters"}},"headers":{},"auth_profile":"anonymous"},"expected_status":201,"expected_result":"La valeur respecte la longueur minimale d?finie par l'exigence.","priority":"high","valid":true,"steps":[]}]}
+ORACLE ET STATUT
+expected_result ne doit affirmer que ce que l'exigence affirme; n'infere aucun effet metier ni comportement observe dans l'application. Pour un cas valide, formule explicitement : "La requete n'est pas rejetee pour cause de <regle testee>." Si le statut est explicitement impose par l'exigence, oracle_source="requirement". Sinon, prends un statut documente par OpenAPI, oracle_source="openapi", et indique dans expected_result que ce statut provient du contrat OpenAPI. Ne dis pas qu'une ressource est creee, sauvegardee ou modifiee sauf si l'exigence l'affirme. Pour un cas ambigu, applique exclusivement les champs et le statut A_ARBITRER ci-dessus.
+
+Le titre, la partition, les preconditions, le resultat attendu et les etapes decrivent les valeurs a tester sans les materialiser. Les etapes sont une liste d'objets action/expected_result et citent le chemin de champ feuille pour les cas imbriques (exemple de notation : roles[0].name).
 
 EXIGENCE JSON :
 {requirement_json}
 
-TECHNIQUE TRI?E :
+TECHNIQUE DE TRIAGE :
 {technique}
 
-CONSIGNES DE BORNES EXTRAITES DU TEXTE (aucune autre borne n'est autoris?e) :
+CONSIGNES DE BORNES EXTRAITES DE L'EXIGENCE :
 {boundary_guidance}
 
-ENDPOINTS OPENAPI R?ELS POUR CETTE ENTIT? UNIQUEMENT :
+ENDPOINTS OPENAPI REELS ET SCHEMAS COMPLETS POUR L'ENTITE CONCERNEE :
 {endpoint_catalog_json}
 
-ERREUR DE VALIDATION ? CORRIGER, si pr?sente :
+ERREUR DE VALIDATION A CORRIGER, SI PRESENTE :
 {retry_error}
-
-ORACLE : Ajoute oracle_source="requirement" si le statut est directement impose par l'exigence, sinon oracle_source="openapi" si le statut vient uniquement du contrat OpenAPI. Le resultat attendu exprime seulement la regle source et ne promet aucun effet metier qui n'y figure pas.
-
-Pour une exigence de format comme "exactement N chiffres", genere au minimum des cas distincts pour les longueurs N-1, N et N+1, lettres, symboles, espace au milieu, espaces en debut et en fin, chaine vide, champ absent et champ null. Un seul champ ou chemin feuille invalide par cas; les autres champs et chemins feuilles restent valides.
-
-Corps imbriques abstraits : kind=object utilise fields (objet champ-vers-ValueSpec) ; kind=array utilise length et items (ValueSpec d'un element). Les enfants restent des ValueSpec, jamais des valeurs calculees. Pour les erreurs, decris le chemin feuille exact (exemple roles[0].name).
-
-Exemple attendu pour un telephone valide quand l'exigence dit seulement qu'il doit avoir un format exact : expected_result peut dire "La requete n'est pas rejetee pour cause de format du telephone. Statut HTTP 201 selon le contrat OpenAPI." N'affirme pas que le proprietaire a ete cree.
-
-Le modele peut aussi utiliser kind=integer avec minimum uniquement comme valeur abstraite de remplissage lorsqu'un entier est obligatoire par le schema OpenAPI. Le materialiseur prend cette borne minimale comme valeur concrete; ne l'utilise pas pour le champ sous test sauf si l'exigence donne la borne.

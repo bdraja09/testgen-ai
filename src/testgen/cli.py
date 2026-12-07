@@ -21,6 +21,10 @@ def _load_llm_config(config_path: Path) -> tuple[dict, dict]:
     if api_key:
         llm["api_key"] = api_key
     llm["api_key_env"] = key_env
+    ledger_path = llm.get("budget_ledger_path")
+    if ledger_path:
+        ledger = Path(ledger_path)
+        llm["budget_ledger_path"] = str((config_path.parent / ledger).resolve() if not ledger.is_absolute() else ledger)
     return config, llm
 
 
