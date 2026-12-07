@@ -179,7 +179,7 @@ def test_transport_failure_does_not_consume_validation_retry(tmp_path):
     requirements = load_requirements("data/exigences_petclinic_brouillon.csv")
     triage = [TriageResult(req_id="PC-001", testability="TESTABLE", technique="valeurs_limites_partitions", justification="Limites.")]
     client = TransportFailClient([])
-    report = generate_cases(requirements, triage, EndpointCatalog("../spring-petclinic-rest/src/main/resources/openapi.yml"), client, tmp_path, {"PC-001"})
+    report = generate_cases(requirements, triage, EndpointCatalog("../spring-petclinic-rest/src/main/resources/openapi.yml"), client, tmp_path, {"PC-001"}, rate_limit_cooldowns=0)
     assert report["llm_calls"] == 1
     assert report["validation_retries"] == 0
 
@@ -271,3 +271,67 @@ def test_boundary_prompt_is_generic_and_does_not_read_reference_data():
     assert 'Ne renvoie jamais auth_profile=null' in prompt
     assert "N'utilise pas kind=literal pour inventer les valeurs de remplissage" in prompt
     assert "termine chaque expected_result ordinaire par la mention exacte" in prompt
+
+
+# --- Résilience : limites de débit, reprise partielle, expected_status omis -----------------------------------
+
+def _generate(tmp_path, client, **kwargs):
+    requirements = load_requirements("data/exigences_petclinic_brouillon.csv")
+    triage = [TriageResult(req_id="PC-001", testability="TESTABLE", technique="valeurs_limites_partitions", justification="Limites.")]
+    catalog = EndpointCatalog("../spring-petclinic-rest/src/main/resources/openapi.yml")
+    return generate_cases(requirements, triage, catalog, client, tmp_path, {"PC-001"}, **kwargs)
+
+
+def test_rate_limit_waits_and_retries_the_same_batch(tmp_path):
+    from testgen.llm_client import LLMError
+
+    class RateLimitedOnce(FakeClient):
+        def chat_json(self, prompt):
+            self.prompts.append(prompt)
+            if len(self.prompts) == 1:
+                raise LLMError("HTTP 429 : limite de debit atteinte")
+            output = self.outputs.pop(0)
+            return output, json.dumps(output, ensure_ascii=False)
+
+    client = RateLimitedOnce([{"req_id": "PC-001", "batch_complete": True, "cases": [_pc001_case()]}])
+    report = _generate(tmp_path, client, cooldown_seconds=0)
+    assert report["failures"] == []
+    assert report["generated_case_count"] == 1
+    assert report["llm_calls"] == 2 and report["validation_retries"] == 0
+
+
+def test_failed_requirement_keeps_validated_batches_and_resumes(tmp_path):
+    from testgen.llm_client import LLMError
+
+    class FailsOnSecondBatch(FakeClient):
+        def chat_json(self, prompt):
+            self.prompts.append(prompt)
+            if len(self.prompts) == 2:
+                raise LLMError("HTTP 500 : erreur temporaire")
+            output = self.outputs.pop(0)
+            return output, json.dumps(output, ensure_ascii=False)
+
+    first = FailsOnSecondBatch([{"req_id": "PC-001", "batch_complete": False, "cases": [_pc001_case(valid=True)]}])
+    report = _generate(tmp_path, first, rate_limit_cooldowns=0)
+    assert report["failures"][0]["partial_cases_kept"] == 1
+    assert (tmp_path / "raw/generate/PC-001/partial_cases.json").is_file()
+    assert report["generated_case_count"] == 0
+
+    second = FakeClient([{"req_id": "PC-001", "batch_complete": True, "cases": [_pc001_case(valid=False)]}])
+    report = _generate(tmp_path, second)
+    assert report["failures"] == []
+    assert report["llm_calls"] == 1  # le lot 1 n'est pas repayé
+    assert report["generated_case_count"] == 2
+    assert not (tmp_path / "raw/generate/PC-001/partial_cases.json").exists()
+    assert "Lot 2" in second.prompts[0]
+
+
+def test_ambiguous_case_may_omit_expected_status(tmp_path):
+    case = _pc001_case(valid=True)
+    case.update({"ambiguous": True, "ambiguity_note": "Le point doit etre arbitre.", "oracle_source": "ambiguous",
+                 "execution_status": "A_ARBITRER", "expected_result": "Question a arbitrer : prenoms accentues acceptes ?"})
+    del case["expected_status"]
+    client = FakeClient([{"req_id": "PC-001", "batch_complete": True, "cases": [case]}])
+    report = _generate(tmp_path, client)
+    assert report["failures"] == []
+    assert report["ambiguous_case_count"] == 1

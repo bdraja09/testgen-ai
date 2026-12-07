@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import hashlib
 import re
+import time
 import unicodedata
 from collections import Counter
 from pathlib import Path
@@ -360,7 +361,8 @@ def _request_prompt(template: str, requirement: Requirement, triage: TriageResul
 def generate_cases(requirements: list[Requirement], triage_results: list[TriageResult],
                    catalog: EndpointCatalog, client: Any, run_dir: str | Path,
                    only: set[str] | None = None, prompt_path: str | Path = "prompts/boundary_partition.md",
-                   max_validation_retries: int = 2, force: bool = False) -> dict[str, Any]:
+                   max_validation_retries: int = 2, force: bool = False,
+                   rate_limit_cooldowns: int = 2, cooldown_seconds: float = 65.0) -> dict[str, Any]:
     """Generate and Pydantic-validate cases, recording every prompt and raw model reply."""
     run_path = Path(run_dir)
     if hasattr(client, "set_run_id"):
@@ -415,6 +417,17 @@ def generate_cases(requirements: list[Requirement], triage_results: list[TriageR
         batch_cases: list[TestCase] = []
         batch_count = 0
         batch_signatures: set[str] = set()
+        partial_path = req_raw_dir / "partial_cases.json"
+        if partial_path.is_file() and not force:
+            # Resume: batches already validated in a previous (interrupted) run are kept, not paid for twice.
+            partial = json.loads(partial_path.read_text(encoding="utf-8"))
+            batch_cases = [TestCase.model_validate(item) for item in partial.get("cases", [])]
+            batch_count = int(partial.get("batch_count", 0))
+            batch_signatures = {json.dumps(case.model_dump(mode="json", exclude={"tc_id"}),
+                                           ensure_ascii=False, sort_keys=True) for case in batch_cases}
+        elif partial_path.is_file():
+            partial_path.unlink()
+        rate_limit_waits = 0
         while batch_count < MAX_GENERATION_BATCHES:
             batch_number = batch_count + 1
             retry_error = ""
@@ -429,7 +442,22 @@ def generate_cases(requirements: list[Requirement], triage_results: list[TriageR
                 llm_calls += 1
                 calls += 1
                 try:
-                    parsed, raw = client.chat_json(prompt)
+                    cooldowns_used = 0
+                    while True:
+                        try:
+                            parsed, raw = client.chat_json(prompt)
+                            break
+                        except LLMError as exc:
+                            # Provider rate limit: wait for the quota window to reopen and retry the SAME batch,
+                            # instead of abandoning the requirement and burning the remaining ones.
+                            if "429" in str(exc) and cooldowns_used < rate_limit_cooldowns:
+                                cooldowns_used += 1
+                                rate_limit_waits += 1
+                                time.sleep(cooldown_seconds)
+                                llm_calls += 1
+                                calls += 1
+                                continue
+                            raise
                     (req_raw_dir / f"{attempt_prefix}.response.txt").write_text(raw, encoding="utf-8")
                     validated = _validate_cases(parsed, requirement, triage, catalog, entity, endpoints)
                     if len(validated.cases) > MAX_CASES_PER_BATCH:
@@ -473,13 +501,20 @@ def generate_cases(requirements: list[Requirement], triage_results: list[TriageR
             final_error = f"La génération n'a pas signalé la fin après {MAX_GENERATION_BATCHES} lots."
         total_retries += retries
         if succeeded:
+            if partial_path.is_file():
+                partial_path.unlink()
             all_cases.extend(batch_cases)
             requirement_results.append({"req_id": req_id, "status": "SUCCESS", "entity": entity,
                                         "case_count": len(batch_cases), "batches": batch_count,
                                         "llm_calls": calls, "retries": retries})
         else:
+            if batch_cases:
+                partial_path.write_text(json.dumps({"batch_count": batch_count,
+                                                    "cases": [case.model_dump(mode="json") for case in batch_cases]},
+                                                   ensure_ascii=False, indent=2), encoding="utf-8")
             failure = {"req_id": req_id, "reason": final_error, "llm_calls": calls,
-                       "batches": batch_count, "retries": retries}
+                       "batches": batch_count, "retries": retries, "partial_cases_kept": len(batch_cases),
+                       "rate_limit_waits": rate_limit_waits}
             failures.append(failure)
             requirement_results.append({"req_id": req_id, "status": "FAILED", "entity": entity, **failure})
 

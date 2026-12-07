@@ -49,7 +49,7 @@ class TestCase(BaseModel):
     partition: str
     preconditions: str = ""
     request: RequestSpec
-    expected_status: StrictInt | None
+    expected_status: StrictInt | None = None  # a model may omit it on ambiguous cases; validation enforces it otherwise
     expected_result: str
     priority: Literal["high", "medium", "low"]
     valid: bool
