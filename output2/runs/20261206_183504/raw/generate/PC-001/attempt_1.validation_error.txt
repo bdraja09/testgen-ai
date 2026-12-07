@@ -1,0 +1,13 @@
+4 validation errors for GenerationResponse
+cases.5.expected_status
+  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+cases.5.expected_result
+  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+cases.5.priority
+  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+cases.5.valid
+  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing

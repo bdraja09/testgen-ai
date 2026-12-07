@@ -1,0 +1,17 @@
+{
+  "run_id": "20261206_183324",
+  "llm": {
+    "backend": "openai_compatible",
+    "model": "qwen/qwen3.8-27b",
+    "base_url": "https://api.groq.com/openai/v1",
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 8000
+  },
+  "generation": {
+    "model": "qwen/qwen3.8-27b",
+    "llm_calls": 6,
+    "retries": 2,
+    "max_validation_retries": 2
+  }
+}

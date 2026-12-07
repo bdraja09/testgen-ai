@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-019",
+  "testability": "NON_TESTABLE",
+  "technique": "aucune",
+  "justification": "L'expression 'facile à utiliser' est subjective et ne fournit aucun critère objectif ou mesurable permettant de vérifier la conformité de l'application.",
+  "reformulation": "Au moins 90 % des utilisateurs représentatifs du personnel de la clinique doivent réussir à accomplir la tâche principale (ex. : créer une fiche patient) en moins de 2 minutes sans assistance, lors d'un test d'utilisabilité avec 10 participants."
+}

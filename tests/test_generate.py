@@ -53,7 +53,8 @@ def _inputs(tmp_path, client):
 
 
 def test_generation_validates_testcase_and_saves_raw_io(tmp_path):
-    client = FakeClient([{"req_id": "PC-001", "cases": [_pc001_case(valid=True), _pc001_case("TC-PC001-02", valid=False)]}])
+    client = FakeClient([{"req_id": "PC-001", "batch_complete": True,
+                          "cases": [_pc001_case(valid=True), _pc001_case("TC-PC001-02", valid=False)]}])
     report = _inputs(tmp_path, client)
     assert report["generated_case_count"] == 2
     assert report["llm_calls"] == 1 and report["retries"] == 0
@@ -63,15 +64,53 @@ def test_generation_validates_testcase_and_saves_raw_io(tmp_path):
     assert "Propri\u00e9taire" not in client.prompts[0]
     cases = json.loads((tmp_path / "generated.json").read_text(encoding="utf-8"))
     assert cases[0]["request"]["body_spec"]["firstName"]["length"] == 1
-    assert (tmp_path / "raw/generate/PC-001/attempt_1.prompt.txt").exists()
-    assert (tmp_path / "raw/generate/PC-001/attempt_1.response.txt").exists()
+    assert (tmp_path / "raw/generate/PC-001/batch_01_attempt_1.prompt.txt").exists()
+    assert (tmp_path / "raw/generate/PC-001/batch_01_attempt_1.response.txt").exists()
     assert json.loads((tmp_path / "run.json").read_text(encoding="utf-8"))["generation"]["retries"] == 0
+
+
+def test_generation_accumulates_valid_batches_and_assigns_stable_ids(tmp_path):
+    first = _pc001_case(tc_id="temporary-01", valid=True)
+    second = _pc001_case(tc_id="temporary-01", valid=False)
+    client = FakeClient([
+        {"req_id": "PC-001", "batch_complete": False, "cases": [first]},
+        {"req_id": "PC-001", "batch_complete": True, "cases": [second]},
+    ])
+
+    report = _inputs(tmp_path, client)
+
+    assert report["generated_case_count"] == 2
+    assert report["requirements"][0]["batches"] == 2
+    assert report["llm_calls"] == 2
+    cases = json.loads((tmp_path / "generated.json").read_text(encoding="utf-8"))
+    assert [case["tc_id"] for case in cases] == ["TC-PC001-01", "TC-PC001-02"]
+    assert "Lot 2 sur" in client.prompts[1]
+    assert '"tc_id": "TC-PC001-01"' in client.prompts[1]
+
+
+def test_generation_discards_partial_requirement_when_later_batch_fails(tmp_path):
+    first = _pc001_case(tc_id="temporary-01", valid=True)
+    invalid = _pc001_case(tc_id="temporary-02", path="/invented")
+    client = FakeClient([
+        {"req_id": "PC-001", "batch_complete": False, "cases": [first]},
+        {"req_id": "PC-001", "batch_complete": True, "cases": [invalid]},
+        {"req_id": "PC-001", "batch_complete": True, "cases": [invalid]},
+        {"req_id": "PC-001", "batch_complete": True, "cases": [invalid]},
+    ])
+
+    report = _inputs(tmp_path, client)
+
+    assert report["generated_case_count"] == 0
+    assert report["requirements"][0]["status"] == "FAILED"
+    assert report["requirements"][0]["batches"] == 1
+    assert "endpoint/methode absents" in report["failures"][0]["reason"]
 
 
 def test_invalid_endpoint_is_returned_to_model_for_one_retry(tmp_path):
     invalid = _pc001_case(path="/owners-not-in-openapi")
     corrected = _pc001_case()
-    client = FakeClient([{"req_id": "PC-001", "cases": [invalid]}, {"req_id": "PC-001", "cases": [corrected]}])
+    client = FakeClient([{"req_id": "PC-001", "batch_complete": True, "cases": [invalid]},
+                         {"req_id": "PC-001", "batch_complete": True, "cases": [corrected]}])
     report = _inputs(tmp_path, client)
     assert report["generated_case_count"] == 1
     assert report["llm_calls"] == 2 and report["retries"] == 1
@@ -79,14 +118,14 @@ def test_invalid_endpoint_is_returned_to_model_for_one_retry(tmp_path):
 
 
 def test_retries_twice_then_marks_requirement_failed(tmp_path):
-    invalid = {"req_id": "PC-001", "cases": [_pc001_case(path="/invented")]}
+    invalid = {"req_id": "PC-001", "batch_complete": True, "cases": [_pc001_case(path="/invented")]}
     client = FakeClient([invalid, invalid, invalid])
     report = _inputs(tmp_path, client)
     assert report["generated_case_count"] == 0
     assert report["llm_calls"] == 3 and report["retries"] == 2
     assert report["failures"][0]["req_id"] == "PC-001"
     assert "endpoint/methode absents" in report["failures"][0]["reason"]
-    assert len(list((tmp_path / "raw/generate/PC-001").glob("*.prompt.txt"))) == 3
+    assert len(list((tmp_path / "raw/generate/PC-001").glob("batch_01_attempt_*.prompt.txt"))) == 3
 
 
 def test_nested_required_openapi_field_is_available_for_valuespec():
@@ -120,7 +159,7 @@ def test_nested_role_body_validates_leaf_path_and_oracle_source(tmp_path):
     }
     case["expected_status"] = 200
     case["expected_result"] = "La requete n'est pas rejetee pour cause de format du role. Statut HTTP 200 selon le contrat OpenAPI."
-    client = FakeClient([{"req_id": "PC-016", "cases": [case]}])
+    client = FakeClient([{"req_id": "PC-016", "batch_complete": True, "cases": [case]}])
     catalog = EndpointCatalog("../spring-petclinic-rest/src/main/resources/openapi.yml")
     report = generate_cases(requirements, triage, catalog, client, tmp_path, {"PC-016"})
     assert report["case_count_by_requirement"] == {"PC-016": 1}
@@ -161,7 +200,7 @@ def test_nested_invalid_leaf_is_counted_as_single_failure(tmp_path):
         "expected_status": 400, "expected_result": "Le format du role est invalide. Statut HTTP 400 selon le contrat OpenAPI.",
         "priority": "high", "valid": False, "steps": [],
     }
-    client = FakeClient([{"req_id": "PC-016", "cases": [case]}])
+    client = FakeClient([{"req_id": "PC-016", "batch_complete": True, "cases": [case]}])
     report = generate_cases(requirements, triage, EndpointCatalog("../spring-petclinic-rest/src/main/resources/openapi.yml"), client, tmp_path, {"PC-016"})
     assert report["case_count_by_requirement"] == {"PC-016": 1}
     assert "roles[0].name" in client.prompts[0]
@@ -180,7 +219,7 @@ def test_successful_requirement_is_skipped_unless_force_is_set(tmp_path):
     requirements = load_requirements("data/exigences_petclinic_brouillon.csv")
     triage = [TriageResult(req_id="PC-001", testability="TESTABLE", technique="valeurs_limites_partitions", justification="Limits.")]
     catalog = EndpointCatalog("../spring-petclinic-rest/src/main/resources/openapi.yml")
-    first = FakeClient([{"req_id": "PC-001", "cases": [_pc001_case()]}])
+    first = FakeClient([{"req_id": "PC-001", "batch_complete": True, "cases": [_pc001_case()]}])
     generate_cases(requirements, triage, catalog, first, tmp_path, {"PC-001"})
     second = FakeClient([])
     report = generate_cases(requirements, triage, catalog, second, tmp_path, {"PC-001"})
@@ -188,7 +227,7 @@ def test_successful_requirement_is_skipped_unless_force_is_set(tmp_path):
     assert report["requirements"][0]["status"] == "SKIPPED_SUCCESS"
     assert report["case_count_by_requirement"] == {"PC-001": 1}
 
-    forced = FakeClient([{"req_id": "PC-001", "cases": [_pc001_case()]}])
+    forced = FakeClient([{"req_id": "PC-001", "batch_complete": True, "cases": [_pc001_case()]}])
     generate_cases(requirements, triage, catalog, forced, tmp_path, {"PC-001"}, force=True)
     assert len(forced.prompts) == 1
 
@@ -198,7 +237,7 @@ def test_requirement_word_count_is_invalid_on_nested_case_leaf(tmp_path):
     case = _pc001_case(valid=False)
     case["request"]["body_spec"]["firstName"] = {"kind": "string", "length": 20, "charset": "letters", "words": 4}
     case["expected_result"] = "Le prenom depasse la limite de trois mots. Statut HTTP 400 selon le contrat OpenAPI."
-    client = FakeClient([{"req_id": "PC-001", "cases": [case]}])
+    client = FakeClient([{"req_id": "PC-001", "batch_complete": True, "cases": [case]}])
     triage = [TriageResult(req_id="PC-001", testability="TESTABLE", technique="valeurs_limites_partitions", justification="Limits.")]
     report = generate_cases(requirements, triage, EndpointCatalog("../spring-petclinic-rest/src/main/resources/openapi.yml"), client, tmp_path, {"PC-001"})
     assert report["case_count_by_requirement"] == {"PC-001": 1}
@@ -211,7 +250,7 @@ def test_ambiguous_cases_are_a_arbitrer_and_reported_separately(tmp_path):
                  "oracle_source": "ambiguous", "ambiguous": True,
                  "ambiguity_note": "L'exigence ne precise pas les espaces en fin de valeur.",
                  "execution_status": "A_ARBITRER"})
-    client = FakeClient([{"req_id": "PC-001", "cases": [case]}])
+    client = FakeClient([{"req_id": "PC-001", "batch_complete": True, "cases": [case]}])
     triage = [TriageResult(req_id="PC-001", testability="TESTABLE", technique="valeurs_limites_partitions", justification="Format.")]
     report = generate_cases(requirements, triage, EndpointCatalog("../spring-petclinic-rest/src/main/resources/openapi.yml"), client, tmp_path, {"PC-001"})
     assert report["ambiguous_case_count"] == 1
@@ -229,3 +268,6 @@ def test_boundary_prompt_is_generic_and_does_not_read_reference_data():
     assert "reference/reference_cases.csv" not in prompt
     for phrase in ("ponctuation", "caracteres de controle", "separateur interdit", "espaces seuls", "A_ARBITRER", "maxima"):
         assert phrase in prompt
+    assert 'Ne renvoie jamais auth_profile=null' in prompt
+    assert "N'utilise pas kind=literal pour inventer les valeurs de remplissage" in prompt
+    assert "termine chaque expected_result ordinaire par la mention exacte" in prompt

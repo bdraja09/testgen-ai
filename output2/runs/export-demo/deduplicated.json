@@ -1,0 +1,24 @@
+{
+  "kept_cases": [
+    {
+      "tc_id": "TC-PC001-03",
+      "req_id": "PC-001",
+      "title": "Prénom avec apostrophe & accent",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur=1 (limite basse valide)",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "materialized_body": {
+          "firstName": "Zoé & <Martin>"
+        }
+      },
+      "expected_status": 201,
+      "expected_result": "Le propriétaire est cré avec le prénom attendu.",
+      "priority": "high",
+      "valid": true
+    }
+  ]
+}

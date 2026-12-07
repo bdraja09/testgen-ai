@@ -1,0 +1,170 @@
+[
+  {
+    "req_id": "PC-001",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-002",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-003",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-004",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-005",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-006",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-007",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-008",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-009",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-010",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-011",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-012",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-013",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-014",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-015",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-016",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-017",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-018",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "R?gle v?rifiable.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-019",
+    "testability": "NON_TESTABLE",
+    "technique": "aucune",
+    "justification": "Aucun crit?re mesurable.",
+    "reformulation": "D?finir un seuil mesurable.",
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-020",
+    "testability": "NON_TESTABLE",
+    "technique": "aucune",
+    "justification": "Aucun crit?re mesurable.",
+    "reformulation": "D?finir un seuil mesurable.",
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-021",
+    "testability": "NON_TESTABLE",
+    "technique": "aucune",
+    "justification": "Aucun crit?re mesurable.",
+    "reformulation": "D?finir un seuil mesurable.",
+    "hint_agreement": null
+  }
+]

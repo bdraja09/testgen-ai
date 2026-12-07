@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-019",
+  "testability": "NON_TESTABLE",
+  "technique": "aucune",
+  "justification": "L'adjectif 'facile' est subjectif et ne fournit aucun critère objectif ou mesurable permettant de vérifier la conformité de l'exigence.",
+  "reformulation": "90 % des utilisateurs de la clinique doivent réussir à effectuer la tâche principale (ex: prise de rendez-vous) en moins de 3 minutes sans assistance, lors d'un test d'utilisabilité avec au moins 10 participants."
+}

@@ -1,0 +1,15 @@
+{
+  "days": {
+    "2026-12-07": {
+      "requests": 4,
+      "tokens": 16245,
+      "reserved_tokens": 0,
+      "runs": {
+        "20261206_183504": {
+          "requests": 4,
+          "tokens": 16245
+        }
+      }
+    }
+  }
+}

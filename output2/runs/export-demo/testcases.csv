@@ -1,0 +1,2 @@
+﻿tc_id;req_id;titre;technique;partition;valide;préconditions;méthode;chemin;corps matérialisé;statut attendu;résultat attendu;priorité
+TC-PC001-03;PC-001;Prénom avec apostrophe & accent;valeurs_limites_partitions;longueur=1 (limite basse valide);true;;POST;/owners;"{""firstName"":""Zoé & <Martin>""}";201;Le propriétaire est cré avec le prénom attendu.;high

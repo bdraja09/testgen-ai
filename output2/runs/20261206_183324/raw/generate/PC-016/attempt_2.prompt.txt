@@ -1,0 +1,112 @@
+Tu generes des cas de test ? partir d'une exigence. Tout texte visible dans les titres et les explications doit ?tre en fran?ais. R?ponds uniquement avec un objet JSON valide dont la forme est :
+{"req_id":"PC-001","cases":[{...}]}
+
+Chaque objet de cases doit respecter exactement le mod?le TestCase :
+- tc_id, req_id, title, technique, partition, preconditions, request, expected_status, expected_result, priority, valid, steps.
+- request contient method, path, path_params, body_spec, headers, auth_profile.
+- body_spec est un objet champ -> ValueSpec. Une ValueSpec utilise uniquement les champs du sch?ma connu : kind, length, charset, offset_days, offset_years, relative_to, digits, value, words, forbidden_char, non_digit_char, position, format, pattern.
+- steps est une liste d'objets action/expected_result.
+
+INTERDICTION d'inventer un endpoint. Choisis method et path exclusivement dans le catalogue fourni. Le g?n?rateur rejettera toute route ou tout champ absent du catalogue. N'utilise que des champs de requ?te pr?sents dans le sch?ma fourni.
+
+Le LLM ne produit jamais de valeur concr?te calcul?e : d?cris les donn?es uniquement avec des ValueSpec abstraites. Exemple pour une cha?ne : {"kind":"string","length":31,"charset":"letters"}; pour une date : {"kind":"date","offset_days":1,"relative_to":"today"}; pour un t?l?phone : {"kind":"phone","digits":9}; pour l'absence/null : {"kind":"absent"} ou {"kind":"null"}. Utilise kind=literal uniquement si la valeur exacte est explicitement ?crite dans l'exigence. N'invente pas de nom, identifiant, date, r?le, propri?taire ou autre donn?e litt?rale.
+
+Couvre uniquement l'exigence donn?e. Pour chaque borne [min,max], produis min-1, min, min+1, max-1, max, max+1 et une valeur nominale, avec une partition distincte pour chacune. Pour les partitions, couvre chaque classe valide et chaque classe invalide. Dans un cas invalide, un seul champ doit violer sa r?gle ; les autres champs requis restent valides. Utilise une ValueSpec explicite kind=absent ou kind=null pour tester une valeur absente ou nulle.
+
+Le statut attendu doit ?tre choisi parmi les r?ponses document?es pour l'endpoint fourni et doit correspondre ? valid (succ?s pour valide, 4xx pour invalide). Le r?sultat attendu doit exprimer seulement la r?gle de l'exigence et le comportement de validation attendu ; ne pr?tends pas avoir observ? l'application et n'inf?re aucun comportement de son code.
+
+Les valeurs bornes derivees par le programme, l'exigence source et le catalogue r?el sont fournis ci-dessous. Si une erreur de validation est fournie, corrige-la en restant dans le m?me p?rim?tre.
+
+Exemple de structure, ? remplacer avec les champs du catalogue :
+{"req_id":"PC-001","cases":[{"tc_id":"TC-PC001-01","req_id":"PC-001","title":"Pr?nom au minimum valide","technique":"valeurs_limites_partitions","partition":"longueur minimale valide","preconditions":"","request":{"method":"POST","path":"/owners","path_params":{},"body_spec":{"firstName":{"kind":"string","length":1,"charset":"letters"}},"headers":{},"auth_profile":"anonymous"},"expected_status":201,"expected_result":"La valeur respecte la longueur minimale d?finie par l'exigence.","priority":"high","valid":true,"steps":[]}]}
+
+EXIGENCE JSON :
+{
+  "requirement_id": "PC-016",
+  "original_requirement": "Le nom d'un rôle doit commencer par \"ROLE_\", suivi d'une lettre majuscule puis de 1 à 74 majuscules, chiffres ou tirets bas.",
+  "source_in_repository": "openapi.yml (Role.name)",
+  "stratum": "A"
+}
+
+TECHNIQUE TRI?E :
+valeurs_limites_partitions
+
+CONSIGNES DE BORNES EXTRAITES DU TEXTE (aucune autre borne n'est autoris?e) :
+role: longueur totale 7..80 (prefixe ROLE_, lettre initiale, puis 1..74 caracteres)
+
+ENDPOINTS OPENAPI R?ELS POUR CETTE ENTIT? UNIQUEMENT :
+{
+  "entity": "users",
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/users",
+      "operation_id": "addUser",
+      "summary": "Create a user",
+      "parameters": [],
+      "request_schema": {
+        "type": "object",
+        "description": "An user.",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "The username",
+            "minLength": 1,
+            "maxLength": 80,
+            "required": true
+          },
+          "password": {
+            "type": "string",
+            "description": "The password",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Indicates if the user is enabled"
+          },
+          "roles": {
+            "type": "array",
+            "description": "The roles of an user",
+            "items": {
+              "type": "object",
+              "description": "A role.",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The role's name",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^ROLE_[A-Z][A-Z0-9_]{1,74}$",
+                  "required": true
+                }
+              },
+              "$ref": "#/components/schemas/Role"
+            }
+          }
+        },
+        "$ref": "#/components/schemas/User"
+      },
+      "request_fields": [
+        "enabled",
+        "password",
+        "roles",
+        "roles.name",
+        "username"
+      ],
+      "required_fields": [
+        "username"
+      ],
+      "responses": {
+        "200": "User created successfully.",
+        "304": "Not modified.",
+        "400": "Bad request.",
+        "404": "User not found.",
+        "500": "Server error."
+      }
+    }
+  ]
+}
+
+ERREUR DE VALIDATION ? CORRIGER, si pr?sente :
+TC-PC016-01: le schema RequestSpec.body_spec ne permet pas de specifier les objets/tableaux requis: roles

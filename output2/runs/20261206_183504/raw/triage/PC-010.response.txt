@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-010",
+  "testability": "TESTABLE",
+  "technique": "partitions",
+  "justification": "L'exigence définit une contrainte de validité claire (non-null) sur un champ spécifique, permettant de tester la présence et l'absence de la valeur.",
+  "reformulation": null
+}

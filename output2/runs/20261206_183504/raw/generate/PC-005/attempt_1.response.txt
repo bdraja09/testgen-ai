@@ -1,0 +1,1 @@
+Erreur transport LLM: HTTP 429 : limite de debit atteinte apres 5 nouvelle(s) tentative(s). Reessayez plus tard ou verifiez vos quotas.

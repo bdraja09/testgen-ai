@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-018",
+  "testability": "TESTABLE",
+  "technique": "table_decision",
+  "justification": "L'exigence définit une règle d'accès conditionnelle basée sur un rôle spécifique (OWNER_ADMIN). La technique de table de décision est adaptée pour couvrir les combinaisons de rôles (OWNER_ADMIN vs autres) et vérifier l'autorisation ou le refus de l'action.",
+  "reformulation": null
+}

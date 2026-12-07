@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Petclinic - exigences">
+  <testsuite name="PC-001">
+    <testcase name="TC-PC001-03 - Prénom avec apostrophe &amp; accent">
+      <summary><![CDATA[Exigence source : Le prénom d'un propriétaire est obligatoire, comporte de 1 à 30 caractères et se compose d'un à trois mots de lettres séparés par un espace, une apostrophe ou un tiret.
+Technique : valeurs_limites_partitions
+Partition couverte : longueur=1 (limite basse valide)]]></summary>
+      <preconditions><![CDATA[]]></preconditions>
+      <importance>3</importance>
+      <execution_type>1</execution_type>
+      <steps>
+      <step>
+        <step_number>1</step_number>
+        <actions><![CDATA[Envoyer la requête HTTP : POST /owners
+Corps : {"firstName":"Zoé & <Martin>"}]]></actions>
+        <expectedresults><![CDATA[La requête est envoyée au système sous test.]]></expectedresults>
+        <execution_type>1</execution_type>
+      </step>
+      <step>
+        <step_number>2</step_number>
+        <actions><![CDATA[Vérifier le statut HTTP attendu : 201]]></actions>
+        <expectedresults><![CDATA[Le propriétaire est cré avec le prénom attendu.]]></expectedresults>
+        <execution_type>1</execution_type>
+      </step>
+      </steps>
+      <keywords>
+        <keyword name="PC-001"/>
+        <keyword name="valeur_limite"/>
+        <keyword name="partition"/>
+      </keywords>
+    </testcase>
+  </testsuite>
+</testsuite>

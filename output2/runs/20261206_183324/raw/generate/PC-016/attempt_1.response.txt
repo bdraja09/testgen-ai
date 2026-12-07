@@ -1,0 +1,315 @@
+{
+  "req_id": "PC-016",
+  "cases": [
+    {
+      "tc_id": "TC-PC016-01",
+      "req_id": "PC-016",
+      "title": "Nom de rôle à la longueur minimale valide (7 caractères)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur minimale valide",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/users",
+        "path_params": {},
+        "body_spec": {
+          "username": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "roles": {
+            "kind": "array",
+            "length": 1,
+            "items": {
+              "name": {
+                "kind": "string",
+                "length": 7,
+                "charset": "letters_digits_underscore",
+                "pattern": "^ROLE_[A-Z][A-Z0-9_]{1,74}$"
+              }
+            }
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 200,
+      "expected_result": "Le nom du rôle respecte la longueur minimale de 7 caractères et le format exigé.",
+      "priority": "high",
+      "valid": true,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC016-02",
+      "req_id": "PC-016",
+      "title": "Nom de rôle à la longueur maximale valide (80 caractères)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur maximale valide",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/users",
+        "path_params": {},
+        "body_spec": {
+          "username": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "roles": {
+            "kind": "array",
+            "length": 1,
+            "items": {
+              "name": {
+                "kind": "string",
+                "length": 80,
+                "charset": "letters_digits_underscore",
+                "pattern": "^ROLE_[A-Z][A-Z0-9_]{1,74}$"
+              }
+            }
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 200,
+      "expected_result": "Le nom du rôle respecte la longueur maximale de 80 caractères et le format exigé.",
+      "priority": "high",
+      "valid": true,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC016-03",
+      "req_id": "PC-016",
+      "title": "Nom de rôle à une longueur nominale valide (40 caractères)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur nominale valide",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/users",
+        "path_params": {},
+        "body_spec": {
+          "username": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "roles": {
+            "kind": "array",
+            "length": 1,
+            "items": {
+              "name": {
+                "kind": "string",
+                "length": 40,
+                "charset": "letters_digits_underscore",
+                "pattern": "^ROLE_[A-Z][A-Z0-9_]{1,74}$"
+              }
+            }
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 200,
+      "expected_result": "Le nom du rôle respecte la longueur nominale et le format exigé.",
+      "priority": "medium",
+      "valid": true,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC016-04",
+      "req_id": "PC-016",
+      "title": "Nom de rôle trop court (6 caractères)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur inférieure au minimum",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/users",
+        "path_params": {},
+        "body_spec": {
+          "username": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "roles": {
+            "kind": "array",
+            "length": 1,
+            "items": {
+              "name": {
+                "kind": "string",
+                "length": 6,
+                "charset": "letters_digits_underscore"
+              }
+            }
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 400,
+      "expected_result": "Le nom du rôle est rejeté car sa longueur est inférieure au minimum de 7 caractères.",
+      "priority": "high",
+      "valid": false,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC016-05",
+      "req_id": "PC-016",
+      "title": "Nom de rôle trop long (81 caractères)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur supérieure au maximum",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/users",
+        "path_params": {},
+        "body_spec": {
+          "username": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "roles": {
+            "kind": "array",
+            "length": 1,
+            "items": {
+              "name": {
+                "kind": "string",
+                "length": 81,
+                "charset": "letters_digits_underscore"
+              }
+            }
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 400,
+      "expected_result": "Le nom du rôle est rejeté car sa longueur est supérieure au maximum de 80 caractères.",
+      "priority": "high",
+      "valid": false,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC016-06",
+      "req_id": "PC-016",
+      "title": "Nom de rôle sans préfixe ROLE_",
+      "technique": "valeurs_limites_partitions",
+      "partition": "préfixe invalide",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/users",
+        "path_params": {},
+        "body_spec": {
+          "username": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "roles": {
+            "kind": "array",
+            "length": 1,
+            "items": {
+              "name": {
+                "kind": "string",
+                "length": 10,
+                "charset": "letters_digits_underscore",
+                "forbidden_char": "R"
+              }
+            }
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 400,
+      "expected_result": "Le nom du rôle est rejeté car il ne commence pas par le préfixe 'ROLE_'.",
+      "priority": "high",
+      "valid": false,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC016-07",
+      "req_id": "PC-016",
+      "title": "Nom de rôle avec une minuscule après le préfixe",
+      "technique": "valeurs_limites_partitions",
+      "partition": "caractère initial invalide",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/users",
+        "path_params": {},
+        "body_spec": {
+          "username": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "roles": {
+            "kind": "array",
+            "length": 1,
+            "items": {
+              "name": {
+                "kind": "string",
+                "length": 10,
+                "charset": "letters_digits_underscore",
+                "pattern": "^ROLE_[a-z]"
+              }
+            }
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 400,
+      "expected_result": "Le nom du rôle est rejeté car le caractère suivant le préfixe n'est pas une lettre majuscule.",
+      "priority": "high",
+      "valid": false,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC016-08",
+      "req_id": "PC-016",
+      "title": "Nom de rôle contenant un caractère interdit (espace)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "caractère interdit",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/users",
+        "path_params": {},
+        "body_spec": {
+          "username": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "roles": {
+            "kind": "array",
+            "length": 1,
+            "items": {
+              "name": {
+                "kind": "string",
+                "length": 10,
+                "charset": "letters_digits_underscore",
+                "forbidden_char": " "
+              }
+            }
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 400,
+      "expected_result": "Le nom du rôle est rejeté car il contient un caractère non autorisé (espace).",
+      "priority": "high",
+      "valid": false,
+      "steps": []
+    }
+  ]
+}

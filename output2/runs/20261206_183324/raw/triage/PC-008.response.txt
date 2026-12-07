@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-008",
+  "testability": "TESTABLE",
+  "technique": "valeurs_limites_partitions",
+  "justification": "L'exigence définit des bornes temporelles précises (aujourd'hui, il y a 50 ans) et une contrainte de non-nullité, permettant de définir des partitions de validité et des valeurs limites claires.",
+  "reformulation": null
+}

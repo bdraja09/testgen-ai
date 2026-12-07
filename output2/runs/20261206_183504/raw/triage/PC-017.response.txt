@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-017",
+  "testability": "TESTABLE",
+  "technique": "table_decision",
+  "justification": "L'exigence définit clairement des règles d'accès basées sur des rôles spécifiques (OWNER_ADMIN, VET_ADMIN) pour des actions distinctes (consultation, création, modification, suppression). Ces conditions discrètes et leurs résultats attendus (autorisé/refusé) se prêtent parfaitement à une table de décision pour couvrir toutes les combinaisons de rôles et d'actions.",
+  "reformulation": null
+}

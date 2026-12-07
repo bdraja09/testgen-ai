@@ -1,0 +1,143 @@
+{
+  "req_id": "PC-005",
+  "cases": [
+    {
+      "tc_id": "TC-PC005-01",
+      "req_id": "PC-005",
+      "title": "Numéro de téléphone avec 9 chiffres (inférieur au minimum)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur inférieure au minimum",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 9
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 400,
+      "expected_result": "La requête est rejetée car le numéro de téléphone ne contient pas exactement 10 chiffres.",
+      "priority": "high",
+      "valid": false,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC005-02",
+      "req_id": "PC-005",
+      "title": "Numéro de téléphone avec 10 chiffres (valeur nominale)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur nominale valide",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 10
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 201,
+      "expected_result": "Le propriétaire est créé avec succès car le numéro de téléphone contient exactement 10 chiffres.",
+      "priority": "high",
+      "valid": true,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC005-03",
+      "req_id": "PC-005",
+      "title": "Numéro de téléphone avec 11 chiffres (supérieur au maximum)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur supérieure au maximum",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 11
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 400,
+      "expected_result": "La requête est rejetée car le numéro de téléphone ne contient pas exactement 10 chiffres.",
+      "priority": "high",
+      "valid": false,
+      "steps": []
+    }
+  ]
+}

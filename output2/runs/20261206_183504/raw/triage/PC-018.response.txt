@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-018",
+  "testability": "TESTABLE",
+  "technique": "partitions",
+  "justification": "L'exigence définit une contrainte d'accès basée sur un rôle spécifique (OWNER_ADMIN). On peut partitionner les utilisateurs en deux ensembles : ceux ayant le rôle OWNER_ADMIN et ceux qui ne l'ont pas, pour vérifier que seuls les premiers réussissent l'opération.",
+  "reformulation": null
+}

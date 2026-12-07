@@ -143,3 +143,8 @@ def test_incoherent_specifications_raise_clear_value_error(spec):
 def test_pydantic_value_spec_rejects_boolean_lengths():
     with pytest.raises(ValueError, match=".+"):
         ValueSpec(kind="string", length=True)
+
+
+def test_materializer_accepts_model_dump_with_null_optional_fields():
+    serialized = ValueSpec(kind="string", length=4, charset="letters").model_dump(mode="json")
+    assert materialize_value(serialized) == "abcd"

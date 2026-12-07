@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-006",
+  "testability": "TESTABLE",
+  "technique": "valeurs_limites_partitions",
+  "justification": "L'exigence définit des bornes numériques précises (index de page >= 0, taille de page entre 1 et 100), permettant de tester les valeurs limites et les partitions valides/invalides.",
+  "reformulation": null
+}

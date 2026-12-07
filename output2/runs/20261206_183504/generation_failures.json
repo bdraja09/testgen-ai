@@ -1,0 +1,8 @@
+[
+  {
+    "req_id": "PC-001",
+    "reason": "4 validation errors for GenerationResponse\ncases.5.expected_status\n  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing\ncases.5.expected_result\n  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing\ncases.5.priority\n  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing\ncases.5.valid\n  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing",
+    "llm_calls": 3,
+    "retries": 2
+  }
+]

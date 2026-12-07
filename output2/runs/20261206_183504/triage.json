@@ -1,0 +1,170 @@
+[
+  {
+    "req_id": "PC-001",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit des contraintes précises et mesurables : longueur totale (1-30 caractères), nombre de mots (1-3), et jeu de caractères autorisés (lettres, espaces, apostrophes, tirets). Ces critères permettent de générer des cas de test basés sur les valeurs limites (longueur min/max, nombre de mots min/max) et les partitions de validité (caractères autorisés vs interdits).",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-002",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit des contraintes précises et mesurables : longueur (1 à 30 caractères), structure (1 à 3 mots), caractères autorisés (lettres, espaces, apostrophes, tirets, point final). Ces critères permettent de définir des classes d'équivalence et des valeurs limites pour la validation.",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-003",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit des contraintes précises et mesurables : longueur minimale (1), longueur maximale (255) et contenu (non vide/espaces). Ces critères permettent de définir des classes d'équivalence (valide, trop court, trop long, uniquement des espaces) et des valeurs limites (0, 1, 255, 256).",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-004",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit des contraintes précises et mesurables : longueur minimale (1), longueur maximale (80) et contenu (non vide/espaces). Ces critères permettent de définir des classes d'équivalence (valides/invalides) et des valeurs limites (0, 1, 80, 81 caractères).",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-005",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit une contrainte de longueur exacte (10 chiffres) et un format strict (chiffres uniquement, sans séparateurs ni préfixes). Cela permet de définir des partitions valides (ex: 10 chiffres) et invalides (9 chiffres, 11 chiffres, caractères non numériques, séparateurs, préfixes).",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-006",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit des bornes numériques précises (index de page >= 0, taille de page entre 1 et 100), permettant de tester les valeurs limites et les partitions valides/invalides.",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-007",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit des contraintes précises et mesurables : longueur totale (1-30 caractères), nombre de mots (1-3), et jeu de caractères autorisé (lettres, espaces, apostrophes, tirets). Ces critères permettent de générer des cas de test basés sur les valeurs limites (longueur min/max, nombre de mots min/max) et les partitions de validité (caractères autorisés vs interdits).",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-008",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit des bornes temporelles précises (aujourd'hui, il y a 50 ans) et une contrainte de présence, permettant de définir des partitions valides et invalides ainsi que des valeurs limites.",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-009",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit des contraintes précises et mesurables : longueur minimale (1), longueur maximale (255) et contenu (non vide/espaces). Ces critères permettent de définir des classes d'équivalence (valides/invalides) et des valeurs limites (0, 1, 255, 256, espaces uniquement).",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-010",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "L'exigence définit une contrainte de validité claire (non-null) sur un champ spécifique, permettant de tester la présence et l'absence de la valeur.",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-011",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit des contraintes précises et mesurables : longueur (1 à 30 caractères), nombre de mots (1 à 3), et jeu de caractères autorisés (lettres, espaces, apostrophes, tirets). Ces critères permettent de définir des classes d'équivalence et des valeurs limites pour la validation.",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-012",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit des contraintes précises et mesurables : longueur (1 à 80), caractère initial (lettre) et alphabet autorisé (lettres, espaces, tirets, &, /). Ces critères permettent de générer des cas de test basés sur les valeurs limites (longueur 0, 1, 80, 81) et les partitions de validité (caractères autorisés vs interdits, première lettre vs autres).",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-013",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit des contraintes précises et mesurables : longueur (1 à 80), caractère initial (lettre) et jeu de caractères autorisés (lettres, espaces, tirets, apostrophes). Ces critères permettent de définir des classes d'équivalence et des valeurs limites.",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-014",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit une contrainte de longueur précise (1 à 80 caractères) et une obligation de présence, permettant de tester les bornes (0, 1, 80, 81) et les partitions valides/invalides.",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-015",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit une contrainte de longueur précise (1 à 80 caractères) et une obligation de présence, permettant de tester les bornes inférieure et supérieure ainsi que les valeurs hors plage.",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-016",
+    "testability": "TESTABLE",
+    "technique": "valeurs_limites_partitions",
+    "justification": "L'exigence définit des contraintes précises sur le format (préfixe, longueur, jeu de caractères), permettant de générer des cas de test basés sur les limites de longueur (1 et 74 caractères après le préfixe) et les partitions de validité des caractères.",
+    "reformulation": null,
+    "hint_agreement": true
+  },
+  {
+    "req_id": "PC-017",
+    "testability": "TESTABLE",
+    "technique": "table_decision",
+    "justification": "L'exigence définit clairement des règles d'accès basées sur des rôles spécifiques (OWNER_ADMIN, VET_ADMIN) pour des actions distinctes (consultation, création, modification, suppression). Ces conditions discrètes et leurs résultats attendus (autorisé/refusé) se prêtent parfaitement à une table de décision pour couvrir toutes les combinaisons de rôles et d'actions.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-018",
+    "testability": "TESTABLE",
+    "technique": "partitions",
+    "justification": "L'exigence définit une contrainte d'accès basée sur un rôle spécifique (OWNER_ADMIN). On peut partitionner les utilisateurs en deux ensembles : ceux ayant le rôle OWNER_ADMIN et ceux qui ne l'ont pas, pour vérifier que seuls les premiers réussissent l'opération.",
+    "reformulation": null,
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-019",
+    "testability": "NON_TESTABLE",
+    "technique": "aucune",
+    "justification": "L'expression 'facile à utiliser' est subjective et ne fournit aucun critère objectif ou mesurable permettant de vérifier la conformité de l'application.",
+    "reformulation": "Au moins 90 % des utilisateurs représentatifs du personnel de la clinique doivent réussir à accomplir la tâche principale (ex. : créer une fiche patient) en moins de 2 minutes sans assistance, lors d'un test d'utilisabilité avec 10 participants.",
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-020",
+    "testability": "NON_TESTABLE",
+    "technique": "aucune",
+    "justification": "Le terme 'rapides' est subjectif et ne définit aucune valeur de temps de réponse maximale ou de seuil de performance mesurable.",
+    "reformulation": "Le temps de réponse de l'API doit être inférieur ou égal à 200 ms pour 95 % des requêtes en conditions de charge nominale.",
+    "hint_agreement": null
+  },
+  {
+    "req_id": "PC-021",
+    "testability": "NON_TESTABLE",
+    "technique": "aucune",
+    "justification": "Le terme 'confidentielles' est subjectif et ne définit pas de mécanisme technique spécifique (chiffrement, contrôle d'accès, masquage) ni de critère de vérification mesurable.",
+    "reformulation": "Les données des propriétaires sont chiffrées au repos avec AES-256 et ne sont visibles que par les utilisateurs ayant le rôle 'Administrateur' ou 'Propriétaire' dans l'interface et via l'API.",
+    "hint_agreement": null
+  }
+]

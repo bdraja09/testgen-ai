@@ -1,0 +1,27 @@
+{
+  "run_id": "20261206_183504",
+  "llm": {
+    "backend": "openai_compatible",
+    "model": "qwen/qwen3.8-27b",
+    "base_url": "https://api.groq.com/openai/v1",
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 2500,
+    "reasoning_effort": "none",
+    "min_interval_seconds": 2.0,
+    "requests_per_minute": 30,
+    "tokens_per_minute": 8000,
+    "requests_per_day": 1000,
+    "tokens_per_day": 200000,
+    "budget_ledger_path": "C:\\Users\\User\\Desktop\\Projet Test\\testgen-ai\\output\\llm_budget_ledger.json"
+  },
+  "generation": {
+    "model": "qwen/qwen3.8-27b",
+    "llm_calls": 3,
+    "retries": 2,
+    "validation_retries": 2,
+    "max_validation_retries": 2,
+    "triage_file": "output\\runs\\20261206_183504\\triage.json",
+    "triage_sha256": "adce2bb381bc2ad80fbeebe4206d7b3b300b3832ceca2d71eb8f9708ecc20c55"
+  }
+}

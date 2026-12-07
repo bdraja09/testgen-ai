@@ -1,0 +1,6 @@
+{
+  "llm": {
+    "model": "qwen/qwen3.8-27b",
+    "temperature": 0
+  }
+}

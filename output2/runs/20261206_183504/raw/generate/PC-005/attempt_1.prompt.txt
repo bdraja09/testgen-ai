@@ -1,0 +1,662 @@
+Tu generes des cas de test ? partir d'une exigence. Tout texte visible dans les titres et les explications doit ?tre en fran?ais. R?ponds uniquement avec un objet JSON valide dont la forme est :
+{"req_id":"PC-001","cases":[{...}]}
+
+Chaque objet de cases doit respecter exactement le mod?le TestCase :
+- tc_id, req_id, title, technique, partition, preconditions, request, expected_status, expected_result, priority, valid, steps.
+- request contient method, path, path_params, body_spec, headers, auth_profile.
+- body_spec est un objet champ -> ValueSpec. Une ValueSpec utilise uniquement les champs du sch?ma connu : kind, length, charset, offset_days, offset_years, relative_to, digits, value, words, forbidden_char, non_digit_char, position, format, pattern.
+- steps est une liste d'objets action/expected_result.
+
+INTERDICTION d'inventer un endpoint. Choisis method et path exclusivement dans le catalogue fourni. Le g?n?rateur rejettera toute route ou tout champ absent du catalogue. N'utilise que des champs de requ?te pr?sents dans le sch?ma fourni.
+
+Le LLM ne produit jamais de valeur concr?te calcul?e : d?cris les donn?es uniquement avec des ValueSpec abstraites. Exemple pour une cha?ne : {"kind":"string","length":31,"charset":"letters"}; pour une date : {"kind":"date","offset_days":1,"relative_to":"today"}; pour un t?l?phone : {"kind":"phone","digits":9}; pour l'absence/null : {"kind":"absent"} ou {"kind":"null"}. Utilise kind=literal uniquement si la valeur exacte est explicitement ?crite dans l'exigence. N'invente pas de nom, identifiant, date, r?le, propri?taire ou autre donn?e litt?rale.
+
+Couvre uniquement l'exigence donn?e. Pour chaque borne [min,max], produis min-1, min, min+1, max-1, max, max+1 et une valeur nominale, avec une partition distincte pour chacune. Pour les partitions, couvre chaque classe valide et chaque classe invalide. Dans un cas invalide, un seul champ doit violer sa r?gle ; les autres champs requis restent valides. Utilise une ValueSpec explicite kind=absent ou kind=null pour tester une valeur absente ou nulle.
+
+Le statut attendu doit ?tre choisi parmi les r?ponses document?es pour l'endpoint fourni et doit correspondre ? valid (succ?s pour valide, 4xx pour invalide). Le r?sultat attendu doit exprimer seulement la r?gle de l'exigence et le comportement de validation attendu ; ne pr?tends pas avoir observ? l'application et n'inf?re aucun comportement de son code.
+
+Les valeurs bornes derivees par le programme, l'exigence source et le catalogue r?el sont fournis ci-dessous. Si une erreur de validation est fournie, corrige-la en restant dans le m?me p?rim?tre.
+
+Exemple de structure, ? remplacer avec les champs du catalogue :
+{"req_id":"PC-001","cases":[{"tc_id":"TC-PC001-01","req_id":"PC-001","title":"Pr?nom au minimum valide","technique":"valeurs_limites_partitions","partition":"longueur minimale valide","preconditions":"","request":{"method":"POST","path":"/owners","path_params":{},"body_spec":{"firstName":{"kind":"string","length":1,"charset":"letters"}},"headers":{},"auth_profile":"anonymous"},"expected_status":201,"expected_result":"La valeur respecte la longueur minimale d?finie par l'exigence.","priority":"high","valid":true,"steps":[]}]}
+
+EXIGENCE JSON :
+{
+  "requirement_id": "PC-005",
+  "original_requirement": "Le numéro de téléphone d'un propriétaire doit contenir exactement 10 chiffres, sans séparateur ni préfixe international.",
+  "source_in_repository": "openapi.yml (OwnerFields.telephone, description) ; code Java @Pattern",
+  "stratum": "A"
+}
+
+TECHNIQUE TRI?E :
+valeurs_limites_partitions
+
+CONSIGNES DE BORNES EXTRAITES DU TEXTE (aucune autre borne n'est autoris?e) :
+format telephone: exactement 10 chiffres; tester 9, 10, 11, lettres, symboles, espace au milieu, espaces en debut et en fin, chaine vide, absent, null
+
+ENDPOINTS OPENAPI R?ELS POUR CETTE ENTIT? UNIQUEMENT :
+{
+  "entity": "owners",
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/owners",
+      "operation_id": "addOwner",
+      "summary": "Adds a pet owner",
+      "parameters": [],
+      "request_schema": {
+        "type": "object",
+        "description": "Editable fields of a pet owner.",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "The first name of the pet owner.",
+            "minLength": 1,
+            "maxLength": 30,
+            "pattern": "^[\\p{L}]+([ '-][\\p{L}]+){0,2}$",
+            "required": true
+          },
+          "lastName": {
+            "type": "string",
+            "description": "The last name of the pet owner.",
+            "minLength": 1,
+            "maxLength": 30,
+            "pattern": "^[\\p{L}]+([ '-][\\p{L}]+){0,2}\\.?$",
+            "required": true
+          },
+          "address": {
+            "type": "string",
+            "description": "The postal address of the pet owner.",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "[\\s\\S]*\\S[\\s\\S]*",
+            "required": true
+          },
+          "city": {
+            "type": "string",
+            "description": "The city of the pet owner.",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "[\\s\\S]*\\S[\\s\\S]*",
+            "required": true
+          },
+          "telephone": {
+            "type": "string",
+            "description": "The telephone number of the pet owner. For simplicity, this demo application accepts exactly 10 digits, without separators or an international prefix.",
+            "minLength": 10,
+            "maxLength": 10,
+            "pattern": "^[0-9]{10}$",
+            "required": true
+          }
+        },
+        "$ref": "#/components/schemas/OwnerFields"
+      },
+      "request_fields": [
+        "address",
+        "city",
+        "firstName",
+        "lastName",
+        "telephone"
+      ],
+      "required_fields": [
+        "address",
+        "city",
+        "firstName",
+        "lastName",
+        "telephone"
+      ],
+      "responses": {
+        "201": "The pet owner was successfully added.",
+        "400": "Bad request.",
+        "500": "Server error."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/owners",
+      "operation_id": "listOwners",
+      "summary": "Lists pet owners",
+      "parameters": [
+        {
+          "name": "lastName",
+          "in": "query",
+          "description": "Last name.",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "example": "Davis"
+          }
+        }
+      ],
+      "request_schema": {},
+      "request_fields": [],
+      "required_fields": [],
+      "responses": {
+        "200": "Owner details found and returned.",
+        "304": "Not modified.",
+        "500": "Server error."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v2/owners",
+      "operation_id": "listOwnersPage",
+      "summary": "Lists pet owners with pagination",
+      "parameters": [
+        {
+          "name": "lastName",
+          "in": "query",
+          "description": "Last name.",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "example": "Davis"
+          }
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "description": "Zero-based page index.",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          }
+        },
+        {
+          "name": "size",
+          "in": "query",
+          "description": "Number of items per page.",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "example": 5
+          }
+        }
+      ],
+      "request_schema": {},
+      "request_fields": [],
+      "required_fields": [],
+      "responses": {
+        "200": "Owner page found and returned.",
+        "304": "Not modified.",
+        "400": "Bad request.",
+        "500": "Server error."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/owners/{ownerId}",
+      "operation_id": "getOwner",
+      "summary": "Get a pet owner by ID",
+      "parameters": [
+        {
+          "name": "ownerId",
+          "in": "path",
+          "description": "The ID of the pet owner.",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 1
+          }
+        }
+      ],
+      "request_schema": {},
+      "request_fields": [],
+      "required_fields": [],
+      "responses": {
+        "200": "Owner details found and returned.",
+        "304": "Not modified.",
+        "400": "Bad request.",
+        "404": "Owner not found.",
+        "500": "Server error."
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/owners/{ownerId}",
+      "operation_id": "updateOwner",
+      "summary": "Update a pet owner's details",
+      "parameters": [
+        {
+          "name": "ownerId",
+          "in": "path",
+          "description": "The ID of the pet owner.",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 1
+          }
+        }
+      ],
+      "request_schema": {
+        "type": "object",
+        "description": "Editable fields of a pet owner.",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "The first name of the pet owner.",
+            "minLength": 1,
+            "maxLength": 30,
+            "pattern": "^[\\p{L}]+([ '-][\\p{L}]+){0,2}$",
+            "required": true
+          },
+          "lastName": {
+            "type": "string",
+            "description": "The last name of the pet owner.",
+            "minLength": 1,
+            "maxLength": 30,
+            "pattern": "^[\\p{L}]+([ '-][\\p{L}]+){0,2}\\.?$",
+            "required": true
+          },
+          "address": {
+            "type": "string",
+            "description": "The postal address of the pet owner.",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "[\\s\\S]*\\S[\\s\\S]*",
+            "required": true
+          },
+          "city": {
+            "type": "string",
+            "description": "The city of the pet owner.",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "[\\s\\S]*\\S[\\s\\S]*",
+            "required": true
+          },
+          "telephone": {
+            "type": "string",
+            "description": "The telephone number of the pet owner. For simplicity, this demo application accepts exactly 10 digits, without separators or an international prefix.",
+            "minLength": 10,
+            "maxLength": 10,
+            "pattern": "^[0-9]{10}$",
+            "required": true
+          }
+        },
+        "$ref": "#/components/schemas/OwnerFields"
+      },
+      "request_fields": [
+        "address",
+        "city",
+        "firstName",
+        "lastName",
+        "telephone"
+      ],
+      "required_fields": [
+        "address",
+        "city",
+        "firstName",
+        "lastName",
+        "telephone"
+      ],
+      "responses": {
+        "200": "Update successful.",
+        "400": "Bad request.",
+        "404": "Owner not found.",
+        "500": "Server error."
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/owners/{ownerId}",
+      "operation_id": "deleteOwner",
+      "summary": "Delete an owner by ID",
+      "parameters": [
+        {
+          "name": "ownerId",
+          "in": "path",
+          "description": "The ID of the owner.",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 1
+          }
+        }
+      ],
+      "request_schema": {},
+      "request_fields": [],
+      "required_fields": [],
+      "responses": {
+        "200": "Owner details found and returned.",
+        "304": "Not modified.",
+        "400": "Bad request.",
+        "404": "Owner  not found.",
+        "500": "Server error."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/owners/{ownerId}/pets",
+      "operation_id": "addPetToOwner",
+      "summary": "Adds a pet to an owner",
+      "parameters": [
+        {
+          "name": "ownerId",
+          "in": "path",
+          "description": "The ID of the pet owner.",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 1
+          }
+        }
+      ],
+      "request_schema": {
+        "type": "object",
+        "description": "Editable fields of a pet.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the pet.",
+            "minLength": 1,
+            "maxLength": 30,
+            "pattern": "^[\\p{L}]+([ '-][\\p{L}]+){0,2}$",
+            "required": true
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of birth of the pet.",
+            "required": true
+          },
+          "type": {
+            "description": "A pet type.",
+            "allOf": [
+              {
+                "type": "object",
+                "description": "Editable fields of a pet type.",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name of the pet type.",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[\\p{L}][\\p{L}\\s\\-']{0,79}$",
+                    "required": true
+                  }
+                },
+                "$ref": "#/components/schemas/PetTypeFields"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "format": "int32",
+                    "description": "The ID of the pet type.",
+                    "minimum": 0,
+                    "required": true
+                  }
+                }
+              }
+            ],
+            "$ref": "#/components/schemas/PetType",
+            "required": true
+          }
+        },
+        "$ref": "#/components/schemas/PetFields"
+      },
+      "request_fields": [
+        "birthDate",
+        "name",
+        "type",
+        "type.id",
+        "type.name"
+      ],
+      "required_fields": [
+        "birthDate",
+        "name",
+        "type"
+      ],
+      "responses": {
+        "201": "The pet was successfully added.",
+        "400": "Bad request.",
+        "404": "Pet or Owner not found.",
+        "500": "Server error."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/owners/{ownerId}/pets/{petId}",
+      "operation_id": "getOwnersPet",
+      "summary": "Get a pet by ID",
+      "parameters": [
+        {
+          "name": "ownerId",
+          "in": "path",
+          "description": "The ID of the pet owner.",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 1
+          }
+        },
+        {
+          "name": "petId",
+          "in": "path",
+          "description": "The ID of the pet.",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 1
+          }
+        }
+      ],
+      "request_schema": {},
+      "request_fields": [],
+      "required_fields": [],
+      "responses": {
+        "200": "Pet details found and returned.",
+        "304": "Not modified.",
+        "400": "Bad request.",
+        "404": "Owner or pet not found.",
+        "500": "Server error."
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/owners/{ownerId}/pets/{petId}",
+      "operation_id": "updateOwnersPet",
+      "summary": "Update a pet's details",
+      "parameters": [
+        {
+          "name": "ownerId",
+          "in": "path",
+          "description": "The ID of the pet owner.",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 1
+          }
+        },
+        {
+          "name": "petId",
+          "in": "path",
+          "description": "The ID of the pet.",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 1
+          }
+        }
+      ],
+      "request_schema": {
+        "type": "object",
+        "description": "Editable fields of a pet.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the pet.",
+            "minLength": 1,
+            "maxLength": 30,
+            "pattern": "^[\\p{L}]+([ '-][\\p{L}]+){0,2}$",
+            "required": true
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of birth of the pet.",
+            "required": true
+          },
+          "type": {
+            "description": "A pet type.",
+            "allOf": [
+              {
+                "type": "object",
+                "description": "Editable fields of a pet type.",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name of the pet type.",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[\\p{L}][\\p{L}\\s\\-']{0,79}$",
+                    "required": true
+                  }
+                },
+                "$ref": "#/components/schemas/PetTypeFields"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "format": "int32",
+                    "description": "The ID of the pet type.",
+                    "minimum": 0,
+                    "required": true
+                  }
+                }
+              }
+            ],
+            "$ref": "#/components/schemas/PetType",
+            "required": true
+          }
+        },
+        "$ref": "#/components/schemas/PetFields"
+      },
+      "request_fields": [
+        "birthDate",
+        "name",
+        "type",
+        "type.id",
+        "type.name"
+      ],
+      "required_fields": [
+        "birthDate",
+        "name",
+        "type"
+      ],
+      "responses": {
+        "204": "Update successful.",
+        "400": "Bad request.",
+        "404": "Pet not found for this owner.",
+        "500": "Server error."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/owners/{ownerId}/pets/{petId}/visits",
+      "operation_id": "addVisitToOwner",
+      "summary": "Adds a vet visit",
+      "parameters": [
+        {
+          "name": "ownerId",
+          "in": "path",
+          "description": "The ID of the pet owner.",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 1
+          }
+        },
+        {
+          "name": "petId",
+          "in": "path",
+          "description": "The ID of the pet.",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "example": 1
+          }
+        }
+      ],
+      "request_schema": {
+        "type": "object",
+        "description": "Editable fields of a vet visit.",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of the visit.",
+            "required": true
+          },
+          "description": {
+            "type": "string",
+            "description": "The description for the visit.",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "[\\s\\S]*\\S[\\s\\S]*",
+            "required": true
+          }
+        },
+        "$ref": "#/components/schemas/VisitFields"
+      },
+      "request_fields": [
+        "date",
+        "description"
+      ],
+      "required_fields": [
+        "date",
+        "description"
+      ],
+      "responses": {
+        "201": "The vet visit was successfully added.",
+        "400": "Bad request.",
+        "404": "Pet not found for this owner.",
+        "500": "Server error."
+      }
+    }
+  ]
+}
+
+ERREUR DE VALIDATION ? CORRIGER, si pr?sente :
+Aucune.
+
+ORACLE : Ajoute oracle_source="requirement" si le statut est directement impose par l'exigence, sinon oracle_source="openapi" si le statut vient uniquement du contrat OpenAPI. Le resultat attendu exprime seulement la regle source et ne promet aucun effet metier qui n'y figure pas.
+
+Pour une exigence de format comme "exactement N chiffres", genere au minimum des cas distincts pour les longueurs N-1, N et N+1, lettres, symboles, espace au milieu, espaces en debut et en fin, chaine vide, champ absent et champ null. Un seul champ ou chemin feuille invalide par cas; les autres champs et chemins feuilles restent valides.
+
+Corps imbriques abstraits : kind=object utilise fields (objet champ-vers-ValueSpec) ; kind=array utilise length et items (ValueSpec d'un element). Les enfants restent des ValueSpec, jamais des valeurs calculees. Pour les erreurs, decris le chemin feuille exact (exemple roles[0].name).
+
+Exemple attendu pour un telephone valide quand l'exigence dit seulement qu'il doit avoir un format exact : expected_result peut dire "La requete n'est pas rejetee pour cause de format du telephone. Statut HTTP 201 selon le contrat OpenAPI." N'affirme pas que le proprietaire a ete cree.
+
+Le modele peut aussi utiliser kind=integer avec minimum uniquement comme valeur abstraite de remplissage lorsqu'un entier est obligatoire par le schema OpenAPI. Le materialiseur prend cette borne minimale comme valeur concrete; ne l'utilise pas pour le champ sous test sauf si l'exigence donne la borne.

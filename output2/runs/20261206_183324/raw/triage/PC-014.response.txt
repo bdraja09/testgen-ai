@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-014",
+  "testability": "TESTABLE",
+  "technique": "valeurs_limites_partitions",
+  "justification": "L'exigence définit des contraintes précises et mesurables : l'obligation de la présence du champ et une plage de longueur spécifique (1 à 80 caractères). Cela permet de tester les valeurs limites (0, 1, 80, 81) et les partitions valides/invalides.",
+  "reformulation": null
+}

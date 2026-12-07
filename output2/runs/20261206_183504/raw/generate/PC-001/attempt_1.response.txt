@@ -1,0 +1,294 @@
+{
+  "req_id": "PC-001",
+  "cases": [
+    {
+      "tc_id": "PC-001-001",
+      "req_id": "PC-001",
+      "title": "Prénom de longueur 1 (borne min)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur_min",
+      "preconditions": "Aucune",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "literal",
+            "value": "A"
+          },
+          "lastName": {
+            "kind": "literal",
+            "value": "Doe"
+          },
+          "address": {
+            "kind": "literal",
+            "value": "123 Main St"
+          },
+          "city": {
+            "kind": "literal",
+            "value": "Paris"
+          },
+          "telephone": {
+            "kind": "literal",
+            "value": "1234567890"
+          }
+        },
+        "headers": {},
+        "auth_profile": "none"
+      },
+      "expected_status": 201,
+      "expected_result": "La requête n'est pas rejetée pour cause de longueur minimale du prénom.",
+      "priority": "high",
+      "valid": true,
+      "steps": [
+        {
+          "action": "Envoyer une requête POST /owners avec firstName de longueur 1",
+          "expected_result": "Le champ firstName est accepté car il respecte la longueur minimale de 1."
+        }
+      ],
+      "oracle_source": "openapi",
+      "ambiguous": false,
+      "ambiguity_note": null,
+      "execution_status": null
+    },
+    {
+      "tc_id": "PC-001-002",
+      "req_id": "PC-001",
+      "title": "Prénom de longueur 2 (nominale basse)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur_nominal_basse",
+      "preconditions": "Aucune",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "literal",
+            "value": "Ab"
+          },
+          "lastName": {
+            "kind": "literal",
+            "value": "Doe"
+          },
+          "address": {
+            "kind": "literal",
+            "value": "123 Main St"
+          },
+          "city": {
+            "kind": "literal",
+            "value": "Paris"
+          },
+          "telephone": {
+            "kind": "literal",
+            "value": "1234567890"
+          }
+        },
+        "headers": {},
+        "auth_profile": "none"
+      },
+      "expected_status": 201,
+      "expected_result": "La requête n'est pas rejetée pour cause de longueur du prénom.",
+      "priority": "medium",
+      "valid": true,
+      "steps": [
+        {
+          "action": "Envoyer une requête POST /owners avec firstName de longueur 2",
+          "expected_result": "Le champ firstName est accepté car il respecte les contraintes de longueur."
+        }
+      ],
+      "oracle_source": "openapi",
+      "ambiguous": false,
+      "ambiguity_note": null,
+      "execution_status": null
+    },
+    {
+      "tc_id": "PC-001-003",
+      "req_id": "PC-001",
+      "title": "Prénom de longueur 29 (max-1)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur_max_moins_1",
+      "preconditions": "Aucune",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "literal",
+            "value": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "lastName": {
+            "kind": "literal",
+            "value": "Doe"
+          },
+          "address": {
+            "kind": "literal",
+            "value": "123 Main St"
+          },
+          "city": {
+            "kind": "literal",
+            "value": "Paris"
+          },
+          "telephone": {
+            "kind": "literal",
+            "value": "1234567890"
+          }
+        },
+        "headers": {},
+        "auth_profile": "none"
+      },
+      "expected_status": 201,
+      "expected_result": "La requête n'est pas rejetée pour cause de longueur maximale du prénom.",
+      "priority": "high",
+      "valid": true,
+      "steps": [
+        {
+          "action": "Envoyer une requête POST /owners avec firstName de longueur 29",
+          "expected_result": "Le champ firstName est accepté car il respecte la longueur maximale de 30."
+        }
+      ],
+      "oracle_source": "openapi",
+      "ambiguous": false,
+      "ambiguity_note": null,
+      "execution_status": null
+    },
+    {
+      "tc_id": "PC-001-004",
+      "req_id": "PC-001",
+      "title": "Prénom de longueur 30 (borne max)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur_max",
+      "preconditions": "Aucune",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "literal",
+            "value": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "lastName": {
+            "kind": "literal",
+            "value": "Doe"
+          },
+          "address": {
+            "kind": "literal",
+            "value": "123 Main St"
+          },
+          "city": {
+            "kind": "literal",
+            "value": "Paris"
+          },
+          "telephone": {
+            "kind": "literal",
+            "value": "1234567890"
+          }
+        },
+        "headers": {},
+        "auth_profile": "none"
+      },
+      "expected_status": 201,
+      "expected_result": "La requête n'est pas rejetée pour cause de longueur maximale du prénom.",
+      "priority": "high",
+      "valid": true,
+      "steps": [
+        {
+          "action": "Envoyer une requête POST /owners avec firstName de longueur 30",
+          "expected_result": "Le champ firstName est accepté car il respecte la longueur maximale de 30."
+        }
+      ],
+      "oracle_source": "openapi",
+      "ambiguous": false,
+      "ambiguity_note": null,
+      "execution_status": null
+    },
+    {
+      "tc_id": "PC-001-005",
+      "req_id": "PC-001",
+      "title": "Prénom de longueur 31 (max+1)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur_max_plus_1",
+      "preconditions": "Aucune",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "literal",
+            "value": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "lastName": {
+            "kind": "literal",
+            "value": "Doe"
+          },
+          "address": {
+            "kind": "literal",
+            "value": "123 Main St"
+          },
+          "city": {
+            "kind": "literal",
+            "value": "Paris"
+          },
+          "telephone": {
+            "kind": "literal",
+            "value": "1234567890"
+          }
+        },
+        "headers": {},
+        "auth_profile": "none"
+      },
+      "expected_status": 400,
+      "expected_result": "La requête est rejetée car le prénom dépasse la longueur maximale de 30 caractères.",
+      "priority": "high",
+      "valid": false,
+      "steps": [
+        {
+          "action": "Envoyer une requête POST /owners avec firstName de longueur 31",
+          "expected_result": "Le champ firstName est rejeté car il dépasse la longueur maximale de 30."
+        }
+      ],
+      "oracle_source": "openapi",
+      "ambiguous": false,
+      "ambiguity_note": null,
+      "execution_status": null
+    },
+    {
+      "tc_id": "PC-001-006",
+      "req_id": "PC-001",
+      "title": "Prénom vide (longueur 0)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur_min_moins_1",
+      "preconditions": "Aucune",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "literal",
+            "value": ""
+          },
+          "lastName": {
+            "kind": "literal",
+            "value": "Doe"
+          },
+          "address": {
+            "kind": "literal",
+            "value": "123 Main St"
+          },
+          "city": {
+            "kind": "literal",
+            "value": "Paris"
+          },
+          "telephone": {
+            "kind": "literal",
+            "value": "1234567890"
+          }
+        },
+        "headers": {},
+        "auth_profile": "none"
+      }}]}

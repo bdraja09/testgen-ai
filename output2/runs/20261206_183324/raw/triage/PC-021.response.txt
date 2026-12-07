@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-021",
+  "testability": "NON_TESTABLE",
+  "technique": "aucune",
+  "justification": "Le terme 'confidentielles' est subjectif et ne définit pas de mécanisme technique spécifique (chiffrement, contrôle d'accès, masquage) ni de critère de vérification mesurable.",
+  "reformulation": "Les données des propriétaires sont chiffrées au repos avec AES-256 et ne sont visibles que par les utilisateurs ayant le rôle 'Administrateur' ou 'Propriétaire' dans l'interface et via l'API."
+}

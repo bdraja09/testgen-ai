@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-005",
+  "testability": "TESTABLE",
+  "technique": "valeurs_limites_partitions",
+  "justification": "L'exigence définit une contrainte de format stricte (exactement 10 chiffres, sans caractères spéciaux), ce qui permet de générer des cas de test basés sur la longueur et le type de caractères (chiffres vs non-chiffres).",
+  "reformulation": null
+}

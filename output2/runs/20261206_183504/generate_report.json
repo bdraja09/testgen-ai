@@ -1,0 +1,53 @@
+{
+  "run_id": "20261206_183504",
+  "model": "qwen/qwen3.8-27b",
+  "llm_calls": 3,
+  "retries": 2,
+  "generated_case_count": 0,
+  "validation_retries": 2,
+  "rate_limited_count": 1,
+  "transport_retries": 1,
+  "request_count": 4,
+  "cumulative_wait_seconds": 113.468,
+  "tokens_consumed": {
+    "prompt_tokens": 8745,
+    "completion_tokens": 7500,
+    "reasoning_tokens": 0
+  },
+  "daily_ledger_path": "C:\\Users\\User\\Desktop\\Projet Test\\testgen-ai\\output\\llm_budget_ledger.json",
+  "daily_requests_used": 4,
+  "daily_tokens_used": 16245,
+  "daily_requests_remaining": 996,
+  "daily_tokens_remaining": 183755,
+  "triage_file": "output\\runs\\20261206_183504\\triage.json",
+  "triage_sha256": "adce2bb381bc2ad80fbeebe4206d7b3b300b3832ceca2d71eb8f9708ecc20c55",
+  "case_count_by_requirement": {
+    "PC-001": 0
+  },
+  "ambiguous_case_count": 0,
+  "ambiguous_by_requirement": {
+    "PC-001": 0
+  },
+  "ambiguous_cases": [],
+  "execution_status_counts": {},
+  "skipped_successes": [],
+  "failures": [
+    {
+      "req_id": "PC-001",
+      "reason": "4 validation errors for GenerationResponse\ncases.5.expected_status\n  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing\ncases.5.expected_result\n  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing\ncases.5.priority\n  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing\ncases.5.valid\n  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing",
+      "llm_calls": 3,
+      "retries": 2
+    }
+  ],
+  "requirements": [
+    {
+      "req_id": "PC-001",
+      "status": "FAILED",
+      "entity": "owners",
+      "reason": "4 validation errors for GenerationResponse\ncases.5.expected_status\n  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing\ncases.5.expected_result\n  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing\ncases.5.priority\n  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing\ncases.5.valid\n  Field required [type=missing, input_value={'tc_id': 'PC-001-006', '...'auth_profile': 'none'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.11/v/missing",
+      "llm_calls": 3,
+      "retries": 2
+    }
+  ],
+  "oracle_review": []
+}

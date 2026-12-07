@@ -1,0 +1,9 @@
+[
+  {
+    "case": {
+      "tc_id": "TC-PC001-X",
+      "req_id": "PC-001"
+    },
+    "reason": "Rejet de validation simule."
+  }
+]

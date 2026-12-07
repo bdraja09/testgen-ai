@@ -1,0 +1,34 @@
+{
+  "run_id": "export-demo",
+  "model": "qwen/qwen3.8-27b",
+  "formats": {
+    "csv_generic": {
+      "path": "testcases.csv",
+      "case_count": 1,
+      "by_requirement": {
+        "PC-001": 1
+      }
+    },
+    "testlink_xml": {
+      "path": "testlink.xml",
+      "case_count": 1,
+      "by_requirement": {
+        "PC-001": 1
+      }
+    }
+  },
+  "ignored_cases": [
+    {
+      "tc_id": "TC-PC001-X",
+      "req_id": "PC-001",
+      "reason": "Rejet de validation simule."
+    }
+  ],
+  "non_testable_requirements": [
+    {
+      "req_id": "PC-019",
+      "testability": "NON_TESTABLE",
+      "justification": "Critere subjectif."
+    }
+  ]
+}

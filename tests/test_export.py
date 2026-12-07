@@ -136,6 +136,18 @@ def test_ambiguous_testlink_is_labeled_a_arbitrer(tmp_path):
     assert report["execution_status_counts"] == {"A_ARBITRER": 1}
 
 
+def test_export_report_uses_execution_results_when_available(tmp_path):
+    case = _case("TC-PC005-01", "PC-005", "Telephone invalide")
+    (tmp_path / "cases.json").write_text(json.dumps([case]), encoding="utf-8")
+    (tmp_path / "execution_results.json").write_text(
+        json.dumps([{"tc_id": "TC-PC005-01", "status": "ERROR"}]), encoding="utf-8"
+    )
+
+    report = export_run(tmp_path)
+
+    assert report["execution_status_counts"] == {"ERROR": 1}
+
+
 def test_xml_body_display_truncates_and_reports_real_length(tmp_path):
     long_value = "x" * 140
     case = _case("TC-PC004-01", "PC-004", "Long corps", {"city": long_value})

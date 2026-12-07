@@ -17,11 +17,16 @@ from .models import Requirement, TestCase, TriageResult, ValueSpec
 
 class GenerationResponse(BaseModel):
     req_id: str
-    cases: list[TestCase] = Field(min_length=1)
+    batch_complete: bool
+    cases: list[TestCase]
 
 
 class GenerationError(ValueError):
     """Raised for invalid generation inputs or an exhausted requirement."""
+
+
+MAX_CASES_PER_BATCH = 5
+MAX_GENERATION_BATCHES = 12
 
 
 def _plain(text: str) -> str:
@@ -245,17 +250,10 @@ def _validate_cases(response: Any, requirement: Requirement, triage: TriageResul
     result = GenerationResponse.model_validate(response)
     if result.req_id != requirement.requirement_id:
         raise ValueError(f"req_id retourne {result.req_id}, attendu {requirement.requirement_id}")
-    seen_ids: set[str] = set()
     route_set = {(item["method"], item["path"]): item for item in endpoints}
-    prefix = "TC-" + requirement.requirement_id.replace("-", "") + "-"
     for case in result.cases:
         if case.req_id != requirement.requirement_id:
             raise ValueError(f"{case.tc_id}: req_id different de l'exigence demandee")
-        if not re.fullmatch(re.escape(prefix) + r"\d{2}", case.tc_id):
-            raise ValueError(f"{case.tc_id}: format tc_id attendu {prefix}NN")
-        if case.tc_id in seen_ids:
-            raise ValueError(f"tc_id duplique: {case.tc_id}")
-        seen_ids.add(case.tc_id)
         if case.technique != triage.technique:
             raise ValueError(f"{case.tc_id}: technique differente du triage ({triage.technique})")
         route = route_set.get((case.request.method.upper(), case.request.path))
@@ -326,7 +324,8 @@ def _validate_cases(response: Any, requirement: Requirement, triage: TriageResul
 
 
 def _request_prompt(template: str, requirement: Requirement, triage: TriageResult,
-                    entity: str, endpoints: list[dict[str, Any]], retry_error: str) -> str:
+                    entity: str, endpoints: list[dict[str, Any]], retry_error: str,
+                    batch_number: int, previous_cases: list[TestCase]) -> str:
     payload = {
         "requirement_id": requirement.requirement_id,
         "original_requirement": requirement.original_requirement,
@@ -339,6 +338,18 @@ def _request_prompt(template: str, requirement: Requirement, triage: TriageResul
         "boundary_guidance": "\n".join(derive_boundary_guidance(requirement)) or "Aucune borne numerique explicite extraite.",
         "endpoint_catalog_json": json.dumps({"entity": entity, "endpoints": endpoints}, ensure_ascii=False, indent=2),
         "retry_error": retry_error or "Aucune.",
+        "batch_context": (
+            f"Lot {batch_number} sur {MAX_GENERATION_BATCHES}, maximum {MAX_CASES_PER_BATCH} nouveaux cas. "
+            "Continue la couverture sans répéter les cas déjà produits. batch_complete=true uniquement "
+            "si toutes les classes, bornes et ambiguïtés demandées dans le prompt sont couvertes; sinon "
+            "renvoie des cas supplémentaires et batch_complete=false.\n"
+            "Cas déjà produits : "
+            + json.dumps(
+                [{"tc_id": case.tc_id, "title": case.title, "partition": case.partition,
+                  "valid": case.valid} for case in previous_cases],
+                ensure_ascii=False,
+            )
+        ),
     }
     prompt = template
     for key, value in values.items():
@@ -397,42 +408,78 @@ def generate_cases(requirements: list[Requirement], triage_results: list[TriageR
         endpoints = _relevant_endpoints(requirement, endpoints)
         req_raw_dir = raw_root / req_id
         req_raw_dir.mkdir(parents=True, exist_ok=True)
-        retry_error = ""
         final_error = ""
         succeeded = False
         calls = 0
-        for attempt in range(max_validation_retries + 1):
-            prompt = _request_prompt(template, requirement, triage, entity, endpoints, retry_error)
-            (req_raw_dir / f"attempt_{attempt + 1}.prompt.txt").write_text(prompt, encoding="utf-8")
-            llm_calls += 1
-            calls += 1
-            try:
-                parsed, raw = client.chat_json(prompt)
-                (req_raw_dir / f"attempt_{attempt + 1}.response.txt").write_text(raw, encoding="utf-8")
-                validated = _validate_cases(parsed, requirement, triage, catalog, entity, endpoints)
-                all_cases.extend(validated.cases)
-                succeeded = True
-                final_error = ""
+        retries = 0
+        batch_cases: list[TestCase] = []
+        batch_count = 0
+        batch_signatures: set[str] = set()
+        while batch_count < MAX_GENERATION_BATCHES:
+            batch_number = batch_count + 1
+            retry_error = ""
+            batch_succeeded = False
+            for attempt in range(max_validation_retries + 1):
+                if attempt:
+                    retries += 1
+                prompt = _request_prompt(template, requirement, triage, entity, endpoints,
+                                         retry_error, batch_number, batch_cases)
+                attempt_prefix = f"batch_{batch_number:02d}_attempt_{attempt + 1}"
+                (req_raw_dir / f"{attempt_prefix}.prompt.txt").write_text(prompt, encoding="utf-8")
+                llm_calls += 1
+                calls += 1
+                try:
+                    parsed, raw = client.chat_json(prompt)
+                    (req_raw_dir / f"{attempt_prefix}.response.txt").write_text(raw, encoding="utf-8")
+                    validated = _validate_cases(parsed, requirement, triage, catalog, entity, endpoints)
+                    if len(validated.cases) > MAX_CASES_PER_BATCH:
+                        raise ValueError(f"Un lot ne peut pas contenir plus de {MAX_CASES_PER_BATCH} cas")
+                    if not validated.cases and not validated.batch_complete:
+                        raise ValueError("Un lot vide doit indiquer batch_complete=true")
+                    if not validated.cases and not batch_cases:
+                        raise ValueError("La génération ne contient aucun cas")
+                    new_signatures = [
+                        json.dumps(case.model_dump(mode="json", exclude={"tc_id"}),
+                                   ensure_ascii=False, sort_keys=True)
+                        for case in validated.cases
+                    ]
+                    if len(new_signatures) != len(set(new_signatures)) or batch_signatures.intersection(new_signatures):
+                        raise ValueError("Le lot répète un cas déjà généré")
+                    for signature, case in zip(new_signatures, validated.cases):
+                        batch_signatures.add(signature)
+                        case.tc_id = f"TC-{req_id.replace('-', '')}-{len(batch_cases) + 1:02d}"
+                        batch_cases.append(case)
+                    batch_succeeded = True
+                    batch_count += 1
+                    if validated.batch_complete:
+                        succeeded = True
+                        break
+                    break
+                except (ValidationError, ValueError, TypeError) as exc:
+                    final_error = str(exc)
+                    retry_error = final_error
+                    (req_raw_dir / f"{attempt_prefix}.validation_error.txt").write_text(final_error, encoding="utf-8")
+                except LLMError as exc:
+                    final_error = f"Erreur transport LLM: {exc}"
+                    (req_raw_dir / f"{attempt_prefix}.response.txt").write_text(final_error, encoding="utf-8")
+                    break
+                except Exception as exc:
+                    final_error = f"Erreur LLM: {type(exc).__name__}: {exc}"
+                    (req_raw_dir / f"{attempt_prefix}.response.txt").write_text(final_error, encoding="utf-8")
+                    break
+            if not batch_succeeded or succeeded:
                 break
-            except (ValidationError, ValueError, TypeError) as exc:
-                final_error = str(exc)
-                retry_error = final_error
-                (req_raw_dir / f"attempt_{attempt + 1}.validation_error.txt").write_text(final_error, encoding="utf-8")
-            except LLMError as exc:
-                final_error = f"Erreur transport LLM: {exc}"
-                (req_raw_dir / f"attempt_{attempt + 1}.response.txt").write_text(final_error, encoding="utf-8")
-                break
-            except Exception as exc:
-                final_error = f"Erreur LLM: {type(exc).__name__}: {exc}"
-                (req_raw_dir / f"attempt_{attempt + 1}.response.txt").write_text(final_error, encoding="utf-8")
-                break
-        retries = max(0, calls - 1)
+        if not succeeded and not final_error:
+            final_error = f"La génération n'a pas signalé la fin après {MAX_GENERATION_BATCHES} lots."
         total_retries += retries
         if succeeded:
+            all_cases.extend(batch_cases)
             requirement_results.append({"req_id": req_id, "status": "SUCCESS", "entity": entity,
-                                        "case_count": len(validated.cases), "llm_calls": calls, "retries": retries})
+                                        "case_count": len(batch_cases), "batches": batch_count,
+                                        "llm_calls": calls, "retries": retries})
         else:
-            failure = {"req_id": req_id, "reason": final_error, "llm_calls": calls, "retries": retries}
+            failure = {"req_id": req_id, "reason": final_error, "llm_calls": calls,
+                       "batches": batch_count, "retries": retries}
             failures.append(failure)
             requirement_results.append({"req_id": req_id, "status": "FAILED", "entity": entity, **failure})
 

@@ -1,13 +1,49 @@
 {
   "days": {
     "2026-12-07": {
-      "requests": 4,
-      "tokens": 16245,
+      "requests": 200,
+      "tokens": 184069,
       "reserved_tokens": 0,
       "runs": {
         "20261206_183504": {
           "requests": 4,
           "tokens": 16245
+        },
+        "triage_20261207": {
+          "requests": 4,
+          "tokens": 14963
+        },
+        "triage_20261207_max5000": {
+          "requests": 5,
+          "tokens": 23412
+        },
+        "triage_20261207_lots": {
+          "requests": 5,
+          "tokens": 15434
+        },
+        "triage_20261207_lots_v2": {
+          "requests": 5,
+          "tokens": 5516
+        },
+        "final_20261207": {
+          "requests": 110,
+          "tokens": 29716
+        },
+        "retry_pc010_20261207": {
+          "requests": 11,
+          "tokens": 22069
+        },
+        "retry_pc004_20261207": {
+          "requests": 12,
+          "tokens": 16811
+        },
+        "retry_pc004_after_key_20261207": {
+          "requests": 9,
+          "tokens": 16811
+        },
+        "retry_pc013_after_cooldown_20261207": {
+          "requests": 11,
+          "tokens": 13307
         }
       }
     }

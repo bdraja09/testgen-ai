@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-015",
+  "testability": "TESTABLE",
+  "technique": "valeurs_limites_partitions",
+  "justification": "L'exigence définit une contrainte de longueur précise (1 à 80 caractères) et une obligation de présence, permettant de tester les bornes inférieure et supérieure ainsi que les valeurs hors plage.",
+  "reformulation": null
+}

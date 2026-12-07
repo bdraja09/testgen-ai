@@ -1,0 +1,78 @@
+{
+  "run_id": "20261206_183324",
+  "model": "qwen/qwen3.8-27b",
+  "llm_calls": 6,
+  "retries": 2,
+  "generated_case_count": 3,
+  "failures": [
+    {
+      "req_id": "PC-001",
+      "reason": "Erreur LLM: LLMError: HTTP 429 : limite de debit atteinte apres 2 nouvelle(s) tentative(s). Reessayez plus tard ou verifiez vos quotas.",
+      "llm_calls": 2,
+      "retries": 1
+    },
+    {
+      "req_id": "PC-008",
+      "reason": "Erreur LLM: LLMError: HTTP 429 : limite de debit atteinte apres 2 nouvelle(s) tentative(s). Reessayez plus tard ou verifiez vos quotas.",
+      "llm_calls": 1,
+      "retries": 0
+    },
+    {
+      "req_id": "PC-016",
+      "reason": "Erreur LLM: LLMError: HTTP 429 : limite de debit atteinte apres 2 nouvelle(s) tentative(s). Reessayez plus tard ou verifiez vos quotas.",
+      "llm_calls": 2,
+      "retries": 1
+    }
+  ],
+  "requirements": [
+    {
+      "req_id": "PC-001",
+      "status": "FAILED",
+      "entity": "owners",
+      "reason": "Erreur LLM: LLMError: HTTP 429 : limite de debit atteinte apres 2 nouvelle(s) tentative(s). Reessayez plus tard ou verifiez vos quotas.",
+      "llm_calls": 2,
+      "retries": 1
+    },
+    {
+      "req_id": "PC-005",
+      "status": "SUCCESS",
+      "entity": "owners",
+      "case_count": 3,
+      "llm_calls": 1,
+      "retries": 0
+    },
+    {
+      "req_id": "PC-008",
+      "status": "FAILED",
+      "entity": "pets",
+      "reason": "Erreur LLM: LLMError: HTTP 429 : limite de debit atteinte apres 2 nouvelle(s) tentative(s). Reessayez plus tard ou verifiez vos quotas.",
+      "llm_calls": 1,
+      "retries": 0
+    },
+    {
+      "req_id": "PC-016",
+      "status": "FAILED",
+      "entity": "users",
+      "reason": "Erreur LLM: LLMError: HTTP 429 : limite de debit atteinte apres 2 nouvelle(s) tentative(s). Reessayez plus tard ou verifiez vos quotas.",
+      "llm_calls": 2,
+      "retries": 1
+    }
+  ],
+  "oracle_review": [
+    {
+      "tc_id": "TC-PC005-01",
+      "req_id": "PC-005",
+      "reason": "Le statut HTTP attendu n'est pas explicite dans le texte de l'exigence; il a ete choisi parmi les reponses documentees dans OpenAPI et doit etre confirme."
+    },
+    {
+      "tc_id": "TC-PC005-02",
+      "req_id": "PC-005",
+      "reason": "Le statut HTTP attendu n'est pas explicite dans le texte de l'exigence; il a ete choisi parmi les reponses documentees dans OpenAPI et doit etre confirme."
+    },
+    {
+      "tc_id": "TC-PC005-03",
+      "req_id": "PC-005",
+      "reason": "Le statut HTTP attendu n'est pas explicite dans le texte de l'exigence; il a ete choisi parmi les reponses documentees dans OpenAPI et doit etre confirme."
+    }
+  ]
+}

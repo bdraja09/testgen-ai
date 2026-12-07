@@ -41,9 +41,13 @@ _ROLE_PATTERNS = {
 
 def _spec_mapping(spec: ValueSpec | Mapping[str, Any]) -> dict[str, Any]:
     if isinstance(spec, ValueSpec):
-        result = spec.model_dump(exclude_unset=True)
+        result = spec.model_dump(exclude_unset=True, exclude_none=True)
+        if spec.kind == "literal" and "value" in spec.model_fields_set:
+            result["value"] = spec.value
     elif isinstance(spec, Mapping):
-        result = dict(spec)
+        result = {key: value for key, value in spec.items() if value is not None}
+        if spec.get("kind") == "literal" and "value" in spec:
+            result["value"] = spec["value"]
     else:
         raise ValueError("La spec doit etre un ValueSpec ou un objet de champs.")
     unknown = set(result) - _ALLOWED_KEYS

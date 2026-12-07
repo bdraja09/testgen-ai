@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-020",
+  "testability": "NON_TESTABLE",
+  "technique": "aucune",
+  "justification": "Le terme 'rapides' est subjectif et ne définit aucune valeur numérique ou seuil de temps de réponse vérifiable.",
+  "reformulation": "Le temps de réponse de l'API doit être inférieur ou égal à 200 ms pour 95 % des requêtes en conditions de charge normale."
+}

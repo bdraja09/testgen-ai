@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-016",
+  "testability": "TESTABLE",
+  "technique": "valeurs_limites_partitions",
+  "justification": "L'exigence définit des contraintes précises sur le format de chaîne (préfixe, longueur, jeu de caractères), permettant de générer des cas de test basés sur les limites de longueur (1 et 74 caractères après le préfixe) et les partitions de validité des caractères.",
+  "reformulation": null
+}

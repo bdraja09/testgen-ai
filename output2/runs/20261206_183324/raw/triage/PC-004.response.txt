@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-004",
+  "testability": "TESTABLE",
+  "technique": "valeurs_limites_partitions",
+  "justification": "L'exigence définit des contraintes précises et mesurables : longueur minimale (1), longueur maximale (80) et contenu (non vide/espaces). Ces critères permettent de définir des classes d'équivalence et des valeurs limites claires.",
+  "reformulation": null
+}

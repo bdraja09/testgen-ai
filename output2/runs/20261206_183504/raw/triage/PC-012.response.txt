@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-012",
+  "testability": "TESTABLE",
+  "technique": "valeurs_limites_partitions",
+  "justification": "L'exigence définit des contraintes précises et mesurables : longueur (1 à 80), caractère initial (lettre) et alphabet autorisé (lettres, espaces, tirets, &, /). Ces critères permettent de générer des cas de test basés sur les valeurs limites (longueur 0, 1, 80, 81) et les partitions de validité (caractères autorisés vs interdits, première lettre vs autres).",
+  "reformulation": null
+}

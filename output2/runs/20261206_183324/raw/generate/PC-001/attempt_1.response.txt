@@ -1,0 +1,559 @@
+{
+  "req_id": "PC-001",
+  "cases": [
+    {
+      "tc_id": "TC-PC001-01",
+      "req_id": "PC-001",
+      "title": "Prénom absent",
+      "technique": "valeurs_limites_partitions",
+      "partition": "champ obligatoire absent",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "absent"
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 10
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 400,
+      "expected_result": "Le prénom est obligatoire et sa valeur est absente.",
+      "priority": "high",
+      "valid": false,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC001-02",
+      "req_id": "PC-001",
+      "title": "Prénom vide (longueur 0)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur inférieure au minimum",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 0,
+            "charset": "letters"
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 10
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 400,
+      "expected_result": "La longueur du prénom est inférieure au minimum autorisé (1).",
+      "priority": "high",
+      "valid": false,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC001-03",
+      "req_id": "PC-001",
+      "title": "Prénom longueur minimale (1)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur minimale valide",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 1,
+            "charset": "letters"
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 10
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 201,
+      "expected_result": "Le prénom respecte la longueur minimale et le format attendu.",
+      "priority": "high",
+      "valid": true,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC001-04",
+      "req_id": "PC-001",
+      "title": "Prénom longueur minimale + 1 (2)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur juste au-dessus du minimum",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 2,
+            "charset": "letters"
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 10
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 201,
+      "expected_result": "Le prénom respecte la longueur minimale et le format attendu.",
+      "priority": "medium",
+      "valid": true,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC001-05",
+      "req_id": "PC-001",
+      "title": "Prénom longueur nominale (15)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur nominale",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 15,
+            "charset": "letters"
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 10
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 201,
+      "expected_result": "Le prénom respecte la longueur nominale et le format attendu.",
+      "priority": "medium",
+      "valid": true,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC001-06",
+      "req_id": "PC-001",
+      "title": "Prénom longueur maximale - 1 (29)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur juste en dessous du maximum",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 29,
+            "charset": "letters"
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 10
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 201,
+      "expected_result": "Le prénom respecte la longueur maximale et le format attendu.",
+      "priority": "medium",
+      "valid": true,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC001-07",
+      "req_id": "PC-001",
+      "title": "Prénom longueur maximale (30)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur maximale valide",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 30,
+            "charset": "letters"
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 10
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 201,
+      "expected_result": "Le prénom respecte la longueur maximale et le format attendu.",
+      "priority": "high",
+      "valid": true,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC001-08",
+      "req_id": "PC-001",
+      "title": "Prénom longueur maximale + 1 (31)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "longueur supérieure au maximum",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 31,
+            "charset": "letters"
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 10
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 400,
+      "expected_result": "La longueur du prénom dépasse le maximum autorisé (30).",
+      "priority": "high",
+      "valid": false,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC001-09",
+      "req_id": "PC-001",
+      "title": "Prénom avec 1 mot (classe valide)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "nombre de mots minimal valide",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters",
+            "words": 1
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 10
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 201,
+      "expected_result": "Le prénom contient un nombre de mots valide (1).",
+      "priority": "medium",
+      "valid": true,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC001-10",
+      "req_id": "PC-001",
+      "title": "Prénom avec 2 mots (classe valide)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "nombre de mots intermédiaire valide",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters",
+            "words": 2
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 10
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 201,
+      "expected_result": "Le prénom contient un nombre de mots valide (2).",
+      "priority": "medium",
+      "valid": true,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC001-11",
+      "req_id": "PC-001",
+      "title": "Prénom avec 3 mots (classe valide)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "nombre de mots maximal valide",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 15,
+            "charset": "letters",
+            "words": 3
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 10
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 201,
+      "expected_result": "Le prénom contient un nombre de mots valide (3).",
+      "priority": "medium",
+      "valid": true,
+      "steps": []
+    },
+    {
+      "tc_id": "TC-PC001-12",
+      "req_id": "PC-001",
+      "title": "Prénom avec 4 mots (classe invalide)",
+      "technique": "valeurs_limites_partitions",
+      "partition": "nombre de mots supérieur au maximum",
+      "preconditions": "",
+      "request": {
+        "method": "POST",
+        "path": "/owners",
+        "path_params": {},
+        "body_spec": {
+          "firstName": {
+            "kind": "string",
+            "length": 20,
+            "charset": "letters",
+            "words": 4
+          },
+          "lastName": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "address": {
+            "kind": "string",
+            "length": 10,
+            "charset": "letters"
+          },
+          "city": {
+            "kind": "string",
+            "length": 5,
+            "charset": "letters"
+          },
+          "telephone": {
+            "kind": "phone",
+            "digits": 10
+          }
+        },
+        "headers": {},
+        "auth_profile": "anonymous"
+      },
+      "expected_status": 400,
+      "expected_result": "Le prénom contient plus de mots que le maximum autorisé (3).",
+      "priority": "high",
+      "valid": false,
+      "steps": []
+    }
+  ]
+}

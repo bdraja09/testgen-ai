@@ -14,7 +14,7 @@ CSV_COLUMNS = [
     "pr\u00e9conditions", "m\u00e9thode", "chemin", "corps mat\u00e9rialis\u00e9",
     "statut attendu", "r\u00e9sultat attendu", "priorit\u00e9",
 ]
-CASE_FILES = ("deduplicated.json", "dedup.json", "validated_cases.json", "cases.json", "testcases.json")
+CASE_FILES = ("materialized_cases.json", "deduplicated.json", "dedup.json", "validated_cases.json", "cases.json", "testcases.json")
 IMPORTANCE = {"high": 3, "medium": 2, "low": 1}
 
 
@@ -243,12 +243,21 @@ def export_run(run_dir: str | Path, requirements: list[Requirement] | None = Non
             skipped.append({"tc_id": _case_id(raw_case), "req_id": str(raw_case.get("req_id", item.get("req_id", ""))),
                             "reason": str(item.get("reason", "Cas rejete par la validation."))})
 
+    execution_results = _load_json(run_path / "execution_results.json", [])
+    execution_status_by_id = {
+        str(item.get("tc_id")): str(item.get("status"))
+        for item in execution_results
+        if isinstance(item, dict) and item.get("tc_id") is not None and item.get("status")
+    } if isinstance(execution_results, list) else {}
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     by_requirement: Counter[str] = Counter()
+    execution_status_counts: Counter[str] = Counter()
     for case in retained:
         req_id = str(case["req_id"])
         grouped[req_id].append(case)
         by_requirement[req_id] += 1
+        fallback_status = case.get("execution_status") or ("A_ARBITRER" if case.get("ambiguous") else "NON_EXECUTE")
+        execution_status_counts[execution_status_by_id.get(str(case.get("tc_id")), fallback_status)] += 1
     csv_path = run_path / "testcases.csv"
     with csv_path.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=CSV_COLUMNS, delimiter=delimiter, extrasaction="ignore")
@@ -271,7 +280,7 @@ def export_run(run_dir: str | Path, requirements: list[Requirement] | None = Non
         "non_testable_requirements": non_testable,
         "ambiguous_case_count": sum(bool(case.get("ambiguous")) for case in retained),
         "ambiguous_by_requirement": dict(sorted(Counter(str(case.get("req_id", "")) for case in retained if case.get("ambiguous")).items())),
-        "execution_status_counts": dict(sorted(Counter(str(case.get("execution_status") or ("A_ARBITRER" if case.get("ambiguous") else "NON_EXECUTE")) for case in retained).items())),
+        "execution_status_counts": dict(sorted(execution_status_counts.items())),
     }
     (run_path / "export_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report

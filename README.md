@@ -2,22 +2,22 @@
 
 Outil en ligne de commande pour transformer les exigences Petclinic en cas de test et les exporter vers des outils de gestion. Python 3.10 ou plus est requis. L'application ne contient pas de serveur web.
 
-## Configuration du backend Qwen
+## Configuration du backend OpenAI
 
-Le backend est openai_compatible. La cle est lue depuis .env a l'aide du nom indique par llm.api_key_env dans config.yaml. Sa valeur n'est jamais ecrite dans les journaux, les metadonnees de run ou le cache.
+Le backend est `openai_compatible`. La configuration par defaut utilise le modele `gpt-6.1-terra` et l'endpoint `https://api.openai.com/v1`. La cle est lue depuis `.env` avec le nom indique par `llm.api_key_env` dans `config.yaml`. Sa valeur n'est jamais ecrite dans les journaux, les metadonnees de run ou le cache.
 
-1. Choisissez un fournisseur qui expose Qwen via l'API OpenAI-compatible. Pour Alibaba Cloud Model Studio, connectez-vous a la console Model Studio, ouvrez la gestion des API keys et creez une cle dans le workspace et la region ou vous utiliserez le modele.
-2. Choisissez une region et son endpoint OpenAI-compatible. La cle et l'endpoint doivent correspondre a la meme region et au meme workspace. Endpoints publics DashScope : Beijing https://dashscope.aliyuncs.com/compatible-mode/v1 ; Singapore https://dashscope-intl.aliyuncs.com/compatible-mode/v1 ; US Virginia https://dashscope-us.aliyuncs.com/compatible-mode/v1. Les endpoints dedies au workspace sont aussi disponibles ; utilisez l'API Host indique dans la console.
-3. Dans .env, definissez LLM_API_KEY=<votre_cle>. Ne mettez pas de guillemets et ne commitez jamais ce fichier. .gitignore exclut .env.
-4. Dans config.yaml, gardez api_key_env: LLM_API_KEY, choisissez backend: openai_compatible, le nom de modele disponible dans votre region et base_url de cette meme region. base_url se termine par /compatible-mode/v1 ; n'ajoutez pas /chat/completions.
-5. Lancez python -m testgen ping --config config.yaml. La sortie donne le modele, l'URL sans cle et la latence.
+1. Creez une cle API dans le projet voulu sur https://platform.openai.com/api-keys.
+2. Verifiez que la facturation API et les credits sont actifs. La facturation API est distincte d'un abonnement ChatGPT; les limites dependent du projet et du compte.
+3. Dans `.env`, definissez `LLM_API_KEY=<votre_cle>`. Ne mettez pas de guillemets et ne commitez jamais ce fichier. `.gitignore` exclut `.env`.
+4. Dans `config.yaml`, gardez `api_key_env: LLM_API_KEY`, `backend: openai_compatible`, le modele autorise et l'endpoint du fournisseur. Pour OpenAI, l'URL de base est `https://api.openai.com/v1`; n'ajoutez pas `/chat/completions`.
+5. Lancez `python -m testgen ping --config config.yaml`. Le ping verifie l'acces a l'API, mais ne confirme pas que la generation est autorisee ou que des credits sont disponibles.
 
-La configuration actuelle peut pointer vers un fournisseur tiers. Pour utiliser Model Studio, remplacez base_url et model par les valeurs correspondantes de votre compte. Une erreur 401 indique souvent une cle absente/invalide ou un decalage entre cle, region, endpoint et workspace. Les erreurs 429 reessaient avec backoff ; les erreurs 5xx reessaient puis indiquent le code HTTP.
+Les erreurs 429 peuvent signaler une limite de debit ou un quota/credit indisponible; verifiez la facturation et les limites du projet avant de relancer. Les erreurs 5xx sont retentees puis indiquent le code HTTP.
 
 Liens officiels :
-- Creer une API key : https://help.aliyun.com/en/model-studio/get-api-key
-- Endpoints regionaux : https://help.aliyun.com/en/model-studio/base-url
-- Qwen via l'API OpenAI-compatible : https://help.aliyun.com/en/model-studio/compatibility-of-openai-with-dashscope
+- Cles API : https://platform.openai.com/api-keys
+- Modeles : https://developers.openai.com/api/docs/models
+- Tarifs API : https://developers.openai.com/api/docs/pricing
 
 ## JSON, reproductibilite et cache
 
@@ -37,6 +37,32 @@ Le cache disque est desactive par defaut. Pour l'activer, reglez llm.cache.enabl
 
 Le ping appelle l'endpoint de liste des modeles sans envoyer de prompt. Les tests utilisent des reponses HTTP simulees et ne necessitent pas de cle API.
 
+La generation produit au plus cinq cas par appel et continue par lots jusqu'a ce que le modele signale que les partitions sont couvertes. Chaque lot est valide separement; si un lot echoue apres les tentatives de correction, aucun cas de cette exigence n'est ajoute au resultat. Les prompts, reponses et erreurs sont conserves dans `raw/generate/<ID-exigence>/`.
+
+    python -m testgen generate --config config.yaml --run-dir output/runs/<nom-du-run> --only PC-001
+
+## Valider, dedoublonner, executer et mesurer
+
+Les commandes suivantes reprennent le dossier de run existant. `validate` ecrit les cas acceptes et rejetes, `deduplicate` applique les signatures exactes puis le seuil de similarite (0,90 par defaut), et `materialize` convertit les specifications abstraites en valeurs concretes.
+
+    python -m testgen validate --config config.yaml --run-dir output/runs/<nom-du-run>
+    python -m testgen deduplicate --config config.yaml --run-dir output/runs/<nom-du-run>
+    python -m testgen materialize --run-dir output/runs/<nom-du-run>
+
+`run-tests` cible uniquement `localhost` ou une adresse loopback. Demarrez d'abord l'API PetClinic a l'adresse configuree dans `sut.base_url`. Les cas sans preconditions non automatisees et sans authentification configurée peuvent etre executes; les lectures `GET` et la creation `POST /owners` sont prises en charge. La creation d'un owner est suivie d'un `DELETE` de nettoyage. Les operations modificatrices non gerees, les profils d'authentification non anonymes et les preconditions manuelles ressortent comme `SKIPPED`; les cas ambigus ressortent `A_ARBITRER`. Chaque resultat et erreur est conserve dans `execution_results.json` et `execution_report.json`.
+
+    python -m testgen run-tests --config config.yaml --run-dir output/runs/<nom-du-run>
+
+Les metriques calculent le taux d'acceptation, le rappel sur `reference/reference_cases.csv` et la non-redondance. Pour comparer deux runs, calculez les metriques de chacun puis comparez-les.
+
+    python -m testgen metrics --config config.yaml --run-dir output/runs/<nom-du-run>
+    python -m testgen compare --before-run output/runs/<run-avant> --after-run output/runs/<run-apres>
+
+La commande `all` enchaine triage, generation, validation, dedoublonnage, materialisation, export, execution locale et metriques. Elle necessite une cle API LLM dans `.env` et un serveur PetClinic local demarre. Sans `--only`, elle tente toutes les exigences que le triage classe comme testables; selectionnez des exigences pour limiter le cout et la duree.
+
+    python -m testgen all --config config.yaml --run-dir output/runs/<nouveau-run> --only PC-005,PC-008,PC-010
+
+Le rapport d'ensemble se trouve dans `all_report.json`. Une commande peut retourner un code non nul si des cas sont rejetes, echouent a l'execution, ou si le SUT local est inaccessible; les rapports d'etapes restent la source de detail.
 
 ## Exporter les cas
 

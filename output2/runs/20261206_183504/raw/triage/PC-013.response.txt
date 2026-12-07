@@ -1,0 +1,7 @@
+{
+  "req_id": "PC-013",
+  "testability": "TESTABLE",
+  "technique": "valeurs_limites_partitions",
+  "justification": "L'exigence définit des contraintes précises et mesurables : longueur (1 à 80), caractère initial (lettre) et jeu de caractères autorisés (lettres, espaces, tirets, apostrophes). Ces critères permettent de définir des classes d'équivalence et des valeurs limites.",
+  "reformulation": null
+}
