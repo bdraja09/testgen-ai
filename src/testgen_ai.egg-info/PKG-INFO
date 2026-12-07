@@ -1,0 +1,8 @@
+Metadata-Version: 2.2
+Name: testgen-ai
+Version: 0.1.0
+Requires-Python: >=3.10
+Requires-Dist: pydantic==2.10.6
+Requires-Dist: PyYAML==6.0.2
+Requires-Dist: requests==2.32.3
+Requires-Dist: python-dotenv==1.0.1

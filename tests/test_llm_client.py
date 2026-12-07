@@ -46,12 +46,61 @@ def test_401_is_clear_and_not_retried(monkeypatch, config):
     assert len(calls) == 1
 
 def test_429_retries_with_backoff_then_succeeds(monkeypatch, config):
+    config["min_interval_seconds"] = 0
     responses = iter([FakeResponse(429), FakeResponse(200, {"data": []})])
     waits = []
     monkeypatch.setattr(requests, "request", lambda *a, **k: next(responses))
     monkeypatch.setattr("testgen.llm_client.time.sleep", waits.append)
-    assert LLMClient(config).ping() >= 0
-    assert waits == [1]
+    client = LLMClient(config)
+    assert client.ping() >= 0
+    assert len(waits) == 1 and 0.8 <= waits[0] <= 1.2
+    assert client.metrics["rate_limited_count"] == 1
+    assert client.metrics["transport_retries"] == 1
+
+
+def test_retry_after_and_rate_limit_reset_are_respected_and_capped(monkeypatch, config):
+    config["min_interval_seconds"] = 0
+    first = FakeResponse(429)
+    first.headers = {"Retry-After": "4", "x-ratelimit-reset-requests": "6s"}
+    responses = iter([first, FakeResponse(200, {"data": []})])
+    waits = []
+    monkeypatch.setattr(requests, "request", lambda *a, **k: next(responses))
+    monkeypatch.setattr("testgen.llm_client.time.sleep", waits.append)
+    client = LLMClient(config)
+    client.ping()
+    assert waits == [6]
+    assert client.metrics["wait_seconds"] == 6
+
+    first.headers = {"Retry-After": "90"}
+    client._backoff(0, first)
+    assert waits[-1] == 60
+
+
+def test_transport_retry_limit_is_five_and_5xx_does_not_count_as_rate_limit(monkeypatch, config):
+    config["transport_retries"] = 99
+    config["min_interval_seconds"] = 0
+    calls, waits = [], []
+    monkeypatch.setattr(requests, "request", lambda *a, **k: (calls.append(1) or FakeResponse(503)))
+    monkeypatch.setattr("testgen.llm_client.time.sleep", waits.append)
+    client = LLMClient(config)
+    with pytest.raises(LLMError, match="HTTP 503"):
+        client.ping()
+    assert len(calls) == 6
+    assert client.metrics["transport_retries"] == 5
+    assert len(waits) == 5
+    assert client.metrics["rate_limited_count"] == 0
+
+
+def test_minimum_interval_wait_is_recorded(monkeypatch, config):
+    config["min_interval_seconds"] = 1.25
+    waits = []
+    monkeypatch.setattr("testgen.llm_client.time.monotonic", lambda: 10.0)
+    monkeypatch.setattr("testgen.llm_client.time.sleep", waits.append)
+    client = LLMClient(config)
+    client._last_request_started = 10.0
+    client._throttle()
+    assert waits == [1.25]
+    assert client.metrics["wait_seconds"] == 1.25
 
 def test_5xx_exhaustion_has_clear_message(monkeypatch, config):
     monkeypatch.setattr(requests, "request", lambda *a, **k: FakeResponse(503))

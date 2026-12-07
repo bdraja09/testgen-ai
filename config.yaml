@@ -6,7 +6,9 @@ llm:
   temperature: 0
   max_tokens: 8000
   timeout_seconds: 60
-  retries: 2
+  transport_retries: 5
+  min_interval_seconds: 1.0
+  reasoning_effort: none
   seed: 42
   cache:
     enabled: false

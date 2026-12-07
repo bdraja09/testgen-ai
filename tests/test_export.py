@@ -101,6 +101,20 @@ def test_abstract_body_is_reported_as_ignored(tmp_path):
     assert "specifications abstraites" in report["ignored_cases"][0]["reason"]
 
 
+def test_nested_materialized_body_is_preserved_in_csv_and_testlink(tmp_path):
+    body = {"roles": [{"name": "ROLE_AB0"}]}
+    case = _case("TC-PC016-01", "PC-016", "Role imbrique", body)
+    (tmp_path / "deduplicated.json").write_text(json.dumps({"kept_cases": [case]}, ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "triage.json").write_text("[]", encoding="utf-8")
+    export_run(tmp_path, [], model="qwen-test")
+    with (tmp_path / "testcases.csv").open(encoding="utf-8-sig", newline="") as stream:
+        row = next(csv.DictReader(stream))
+    assert row["corps mat\u00e9rialis\u00e9"] == '{"roles":[{"name":"ROLE_AB0"}]}'
+    root = ET.parse(tmp_path / "testlink.xml").getroot()
+    action = root.findtext(".//testcase/steps/step[1]/actions")
+    assert '{"roles":[{"name":"ROLE_AB0"}]}' in action
+
+
 def test_xml_body_display_truncates_and_reports_real_length(tmp_path):
     long_value = "x" * 140
     case = _case("TC-PC004-01", "PC-004", "Long corps", {"city": long_value})

@@ -1,6 +1,6 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 from typing import Any, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictInt
 
 class Requirement(BaseModel):
     requirement_id: str
@@ -11,13 +11,23 @@ class Requirement(BaseModel):
 
 class ValueSpec(BaseModel):
     kind: str
-    length: int | None = None
+    length: StrictInt | None = None
     charset: str | None = None
-    offset_days: int | None = None
-    offset_years: int | None = None
+    offset_days: StrictInt | None = None
+    offset_years: StrictInt | None = None
     relative_to: str | None = None
-    digits: int | None = None
+    digits: StrictInt | None = None
     value: Any = None
+    words: StrictInt | None = None
+    forbidden_char: str | None = None
+    non_digit_char: str | None = None
+    position: StrictInt | None = None
+    format: str | None = None
+    pattern: str | None = None
+    # Recursive structures are optional so flat specs from existing runs stay valid.
+    fields: dict[str, ValueSpec] | None = None
+    items: ValueSpec | None = None
+    minimum: StrictInt | None = None
 
 class RequestSpec(BaseModel):
     method: str
@@ -44,6 +54,7 @@ class TestCase(BaseModel):
     priority: Literal["high", "medium", "low"]
     valid: bool
     steps: list[TestStep] = Field(default_factory=list)
+    oracle_source: Literal["requirement", "openapi"] | None = None
 
 class TriageResult(BaseModel):
     req_id: str
